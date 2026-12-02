@@ -49,6 +49,7 @@ class OrderDetail < ApplicationRecord
   belongs_to :statement, inverse_of: :order_details, optional: true
   belongs_to :journal, optional: true
   belongs_to :order, inverse_of: :order_details, optional: false
+  belongs_to :order_import, optional: true
   belongs_to :assigned_user, class_name: "User", optional: true
   belongs_to :created_by_user, class_name: "User", foreign_key: :created_by # created_by_user is the ordered_by user, not ordered_for user
   belongs_to :dispute_by, class_name: "User", optional: true

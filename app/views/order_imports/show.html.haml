@@ -1,0 +1,69 @@
+= content_for :h1 do
+  = current_facility
+
+= content_for :tabnav do
+  = render partial: "admin/shared/tabnav_order"
+
+%p= link_to text("back"), new_facility_order_import_path(current_facility)
+
+%h2= text("h2", name: @order_import)
+
+.row
+  .col-md-6
+    = readonly_form_for :order_import do |f|
+      = f.input :created_at
+      = f.input :creator
+      = f.input :processed_at
+      - if @order_import.canceled?
+        = f.input :canceled_at
+        = f.input :canceled_by
+
+- if @order_import.canceled?
+  .alert.alert-info= text("canceled", user: @order_import.canceled_by, date: format_usa_datetime(@order_import.canceled_at))
+
+%h3= text("transactions.head")
+
+- if @order_details.any?
+  - if !@order_import.canceled? && can?(:bulk_cancel, @order_import)
+    - reconciled_count = @order_details.count(&:reconciled?)
+    - if reconciled_count > 0
+      .alert.alert-warning#bulk-cancel-blocked= text("reconciled_warning", count: reconciled_count)
+    - else
+      .table-actions.text-right
+        = button_to text("bulk_cancel.submit"),
+          bulk_cancel_facility_order_import_path(current_facility, @order_import),
+          class: ["btn", "btn-danger"],
+          data: { confirm: text("bulk_cancel.confirm", count: @order_details.count { |od| !od.canceled? }), disable_with: t("shared.loading") }
+  %table.table.table-striped.table-hover#order-import-transactions
+    %thead
+      %tr
+        %th= OrderDetail.human_attribute_name(:id)
+        %th= Order.human_attribute_name(:user)
+        %th= OrderDetail.human_attribute_name(:product)
+        %th= OrderDetail.human_attribute_name(:quantity)
+        %th= OrderDetail.human_attribute_name(:account)
+        %th= OrderDetail.human_attribute_name(:fulfilled_at)
+        %th= OrderDetail.human_attribute_name(:order_status)
+        %th= text("transactions.billing")
+        %th= text("transactions.canceled_reason")
+        %th.currency= OrderDetail.human_attribute_name(:actual_total)
+    %tbody
+      - @order_details.each do |order_detail|
+        - presenter = OrderDetailPresenter.new(order_detail)
+        %tr{ id: "order_detail_#{order_detail.id}" }
+          %td= link_to order_detail, facility_order_path(current_facility, order_detail.order)
+          %td= order_detail.order.user
+          %td= order_detail.product
+          %td= order_detail.quantity
+          %td= order_detail.account
+          %td= format_usa_date(order_detail.fulfilled_at) if order_detail.fulfilled_at
+          %td= order_detail.order_status
+          %td
+            - if order_detail.journal
+              = text("transactions.journal", journal: order_detail.journal)
+            - elsif order_detail.statement
+              = text("transactions.statement", invoice_number: order_detail.statement.invoice_number)
+          %td= order_detail.canceled_reason
+          %td.currency= presenter.wrapped_total
+- else
+  %p= text("transactions.none")

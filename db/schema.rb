@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2026_11_17_185854) do
+ActiveRecord::Schema[8.0].define(version: 2026_12_01_173000) do
   create_table "account_facility_joins", id: :integer, charset: "utf8mb3", force: :cascade do |t|
     t.integer "facility_id", null: false
     t.integer "account_id", null: false
@@ -471,6 +471,7 @@ ActiveRecord::Schema[8.0].define(version: 2026_11_17_185854) do
     t.string "unrecoverable_note"
     t.string "notice_keys"
     t.string "problem_keys"
+    t.integer "order_import_id"
     t.index ["account_id"], name: "fk_od_accounts"
     t.index ["assigned_user_id"], name: "index_order_details_on_assigned_user_id"
     t.index ["bundle_product_id"], name: "fk_bundle_prod_id"
@@ -478,6 +479,7 @@ ActiveRecord::Schema[8.0].define(version: 2026_11_17_185854) do
     t.index ["group_id"], name: "index_order_details_on_group_id"
     t.index ["journal_id"], name: "index_order_details_on_journal_id"
     t.index ["order_id"], name: "fk_rails_e5976611fd"
+    t.index ["order_import_id"], name: "index_order_details_on_order_import_id"
     t.index ["order_status_id"], name: "index_order_details_on_order_status_id"
     t.index ["parent_order_detail_id"], name: "fk_rails_cc2adae8c3"
     t.index ["price_changed_by_user_id"], name: "index_order_details_on_price_changed_by_user_id"
@@ -502,6 +504,9 @@ ActiveRecord::Schema[8.0].define(version: 2026_11_17_185854) do
     t.datetime "processed_at", precision: nil
     t.datetime "created_at", precision: nil, null: false
     t.datetime "updated_at", precision: nil, null: false
+    t.datetime "canceled_at", precision: nil
+    t.integer "canceled_by_id"
+    t.index ["canceled_by_id"], name: "index_order_imports_on_canceled_by_id"
     t.index ["created_by"], name: "index_order_imports_on_created_by"
     t.index ["error_file_id"], name: "index_order_imports_on_error_file_id"
     t.index ["facility_id"], name: "i_order_imports_facility_id"
@@ -1165,6 +1170,7 @@ ActiveRecord::Schema[8.0].define(version: 2026_11_17_185854) do
   add_foreign_key "order_details", "accounts", name: "fk_od_accounts"
   add_foreign_key "order_details", "journals"
   add_foreign_key "order_details", "order_details", column: "parent_order_detail_id"
+  add_foreign_key "order_details", "order_imports"
   add_foreign_key "order_details", "order_statuses"
   add_foreign_key "order_details", "orders"
   add_foreign_key "order_details", "price_policies"
@@ -1177,6 +1183,7 @@ ActiveRecord::Schema[8.0].define(version: 2026_11_17_185854) do
   add_foreign_key "order_details", "users", column: "price_changed_by_user_id"
   add_foreign_key "order_details", "users", column: "problem_resolved_by_id"
   add_foreign_key "order_imports", "facilities", name: "fk_order_imports_facilities"
+  add_foreign_key "order_imports", "users", column: "canceled_by_id"
   add_foreign_key "orders", "accounts"
   add_foreign_key "orders", "facilities"
   add_foreign_key "orders", "order_imports"
