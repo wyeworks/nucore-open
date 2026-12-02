@@ -76,7 +76,20 @@ RSpec.describe PriceGroupProductsController do
       assert_update_redirect
     end
 
-    context "with a reservation window only price group" do
+    context "with a reservation window only price group and the feature off", feature_setting: { "pricing.reservation_window_only_price_groups" => false } do
+      let!(:window_only_group) { create(:price_group, :reservation_window_only, facility: @authable) }
+
+      before { maybe_grant_always_sign_in :director }
+
+      it "lists the group with the pricing groups" do
+        get :edit, params: @params.slice(:facility_id, :id)
+
+        expect(assigns(:price_group_products).map(&:price_group)).to include(window_only_group)
+        expect(assigns(:window_only_price_group_products)).to be_empty
+      end
+    end
+
+    context "with a reservation window only price group and the feature on", feature_setting: { "pricing.reservation_window_only_price_groups" => true } do
       let!(:window_only_group) { create(:price_group, :reservation_window_only, facility: @authable) }
 
       before { maybe_grant_always_sign_in :director }

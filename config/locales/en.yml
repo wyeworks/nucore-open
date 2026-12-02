@@ -1057,6 +1057,13 @@ en:
     rate: Rate
     charge_full_price_on_cancellation_hint: Charge the entire amount for a reservation if the user cancels within the minimum cancellation window.
 
+  price_group_products:
+    edit:
+      reservation_window_only:
+        title: "Reservation Window Only Groups"
+        intro: "These groups are not used for pricing. Set a reservation window to let their members reserve further in advance; leave it blank if the group gets no special window on this instrument."
+        window: "Reservation Window (days)"
+
   price_groups:
     price_group_fields:
       internal_instruction: "Check this box if this price group is internal:"
