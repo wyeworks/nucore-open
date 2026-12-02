@@ -1442,6 +1442,16 @@ RSpec.describe Reservation do
 
       before { @pg1_pgp.update!(reservation_window: 3) }
 
+      it "uses the shortest window on the instrument when the feature is off", feature_setting: { "pricing.reservation_window_only_price_groups" => false } do
+        expect(reservation.longest_reservation_window([other_group])).to eq(@instrument.price_group_products.minimum(:reservation_window))
+      end
+    end
+
+    describe "when none of the groups has a window on the instrument and the feature is on", feature_setting: { "pricing.reservation_window_only_price_groups" => true } do
+      let(:other_group) { create(:price_group, facility:) }
+
+      before { @pg1_pgp.update!(reservation_window: 3) }
+
       it "uses the default window" do
         expect(reservation.longest_reservation_window([other_group])).to eq(PriceGroupProduct::DEFAULT_RESERVATION_WINDOW)
       end
@@ -1451,7 +1461,7 @@ RSpec.describe Reservation do
       end
     end
 
-    describe "with a reservation window only group" do
+    describe "with a reservation window only group", feature_setting: { "pricing.reservation_window_only_price_groups" => true } do
       let(:window_only_group) { create(:price_group, :reservation_window_only, facility:) }
 
       before do
