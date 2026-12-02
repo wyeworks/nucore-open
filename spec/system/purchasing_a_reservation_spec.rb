@@ -103,6 +103,44 @@ RSpec.describe "Purchasing a reservation" do
           expect(page).to have_content("Reservation created successfully")
         end
       end
+
+      context "when an account is in a reservation window only group", feature_setting: { "pricing.reservation_window_only_price_groups" => true } do
+        let!(:window_account) { create(:nufs_account, :with_account_owner, owner: user, description: "Donor lab account") }
+        let!(:window_only_group) { create(:price_group, :reservation_window_only, facility:) }
+
+        before do
+          instrument.price_group_products.update_all(reservation_window: 7)
+          create(:account_price_group_member, account: window_account, price_group: PriceGroup.base)
+          create(:account_price_group_member, account: window_account, price_group: window_only_group)
+          create(:price_group_product, product: instrument, price_group: window_only_group, reservation_window: 30)
+        end
+
+        it "allows reserving further ahead when charging that account" do
+          click_link instrument.name
+          select window_account.to_s, from: Order.human_attribute_name(:account)
+          fill_in "Reserve Start", with: 20.days.from_now
+          click_button "Create"
+          expect(page).to have_content("Reservation created successfully")
+        end
+
+        it "does not allow it when charging another account" do
+          click_link instrument.name
+          select account.to_s, from: Order.human_attribute_name(:account)
+          fill_in "Reserve Start", with: 20.days.from_now
+          click_button "Create"
+          expect(page).to have_content("The reservation must be within the next 7 days")
+        end
+
+        it "narrows the date picker to the selected account", :js do
+          click_link instrument.name
+
+          select account.to_s, from: Order.human_attribute_name(:account)
+          expect(page).to have_field("Reserve Start") { |field| field[:max] == 7.days.from_now.to_date.iso8601 }
+
+          select window_account.to_s, from: Order.human_attribute_name(:account)
+          expect(page).to have_field("Reserve Start") { |field| field[:max] == 30.days.from_now.to_date.iso8601 }
+        end
+      end
     end
   end
 

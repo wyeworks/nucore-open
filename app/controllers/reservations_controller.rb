@@ -383,7 +383,7 @@ class ReservationsController < ApplicationController
   end
 
   def set_windows
-    @reservation_window = ReservationWindow.new(@reservation, current_user)
+    @reservation_window = ReservationWindow.new(@reservation, current_user, accounts: @accounts_for_cross_core_project)
   end
 
   def notice_for_reservation(reservation)
