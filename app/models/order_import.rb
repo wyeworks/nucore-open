@@ -7,6 +7,8 @@ class OrderImport < ApplicationRecord
   belongs_to :upload_file, class_name: "StoredFile", dependent: :destroy, optional: false
   belongs_to :error_file, class_name: "StoredFile", dependent: :destroy, optional: true
   belongs_to :creator, class_name: "User", foreign_key: :created_by
+  belongs_to :canceled_by, class_name: "User", optional: true
+  has_many :order_details, dependent: :nullify
 
   validates :upload_file, :created_by, presence: true
   attr_accessor :error_report
@@ -65,6 +67,10 @@ class OrderImport < ApplicationRecord
 
   def processed?
     processed_at.present?
+  end
+
+  def canceled?
+    canceled_at.present?
   end
 
   def error_mode?

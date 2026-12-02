@@ -156,7 +156,7 @@ class OrderRowImporter
   end
 
   def to_add_attributes
-    { note: field(:notes), account:, reference_id: field(:reference_id), project_id: project&.id }.merge(custom_attributes)
+    { note: field(:notes), account:, reference_id: field(:reference_id), project_id: project&.id, order_import_id: @order_import.id }.merge(custom_attributes)
   end
 
   # TODO: This may be now unsued and could be removed

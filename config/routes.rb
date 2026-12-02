@@ -257,8 +257,9 @@ Rails.application.routes.draw do
       end
     end
 
-    resources :order_imports, only: [:new, :create] do
+    resources :order_imports, only: [:new, :create, :show] do
       get "error_report", to: "order_imports#error_report", on: :member
+      post "bulk_cancel", to: "order_imports#bulk_cancel", on: :member
     end
 
     resources :kiosk_reservations, only: :index do

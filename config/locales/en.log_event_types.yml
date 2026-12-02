@@ -32,6 +32,7 @@ en:
       auto_ended_by_next_reservation: Reservation automatically ended when another user started a new reservation
     order_import:
       created: Bulk Order Import
+      bulk_canceled: Bulk Order Import canceled
     product_user:
       create: User added to access list
       delete: User removed from access list
