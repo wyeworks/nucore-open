@@ -29,6 +29,7 @@ class PriceGroup < ApplicationRecord
   scope :globals, -> { where(facility_id: nil) }
   scope :by_display_order, -> { reorder(display_order: :asc, name: :asc) }
   scope :visible, -> { where(is_hidden: false) }
+  scope :for_pricing, -> { reservation_window_only_enabled? ? where(reservation_window_only: false) : all }
 
   def self.reservation_window_only_enabled?
     SettingsHelper.feature_on?("pricing.reservation_window_only_price_groups")

@@ -135,7 +135,7 @@ module Reports
     end
 
     def price_groups
-      @price_groups ||= PriceGroup.ordered_with_subsidies(PriceGroup.visible.includes(:facility).to_a)
+      @price_groups ||= PriceGroup.ordered_with_subsidies(PriceGroup.visible.for_pricing.includes(:facility).to_a)
     end
 
     def fiscal_year_beginning

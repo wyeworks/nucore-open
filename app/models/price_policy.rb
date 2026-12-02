@@ -21,6 +21,7 @@ class PricePolicy < ApplicationRecord
   validates :price_group_id, :type, presence: true
   validate :start_date_is_unique, if: :start_date?
   validate :expire_date_within_fiscal_year, if: :order_review_product?
+  validate :price_group_used_for_pricing
 
   validate :subsidy_less_than_rate, unless: :restrict_purchase?
 
@@ -225,6 +226,10 @@ class PricePolicy < ApplicationRecord
     return unless outside_fiscal_year
 
     errors.add(:expire_date, "must be after #{start_date.to_date} and before #{gen_exp_date.to_date}")
+  end
+
+  def price_group_used_for_pricing
+    errors.add(:price_group, :reservation_window_only) if price_group&.reservation_window_only?
   end
 
   def set_default_subsidy

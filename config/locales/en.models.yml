@@ -103,6 +103,10 @@ en:
           attributes:
             reservation_window_only:
               global: cannot be set on a global price group
+        price_policy:
+          attributes:
+            price_group:
+              reservation_window_only: is only used for reservation windows and cannot have price rules
 
         reservation:
           cannot_be_completed_in_future: You cannot complete a future reservation.
