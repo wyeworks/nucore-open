@@ -16,6 +16,7 @@ class PriceGroup < ApplicationRecord
   validates :facility_id, presence: { unless: :global? }
   validates :name, presence: true
   validates :name, uniqueness: { scope: :facility_id, case_sensitive: false, unless: :deleted_at? }
+  validates :reservation_window_only, absence: { message: :global }, if: :global?
 
   default_scope -> { order(is_internal: :desc, display_order: :asc, name: :asc) }
 
@@ -28,6 +29,10 @@ class PriceGroup < ApplicationRecord
   scope :globals, -> { where(facility_id: nil) }
   scope :by_display_order, -> { reorder(display_order: :asc, name: :asc) }
   scope :visible, -> { where(is_hidden: false) }
+
+  def self.reservation_window_only_enabled?
+    SettingsHelper.feature_on?("pricing.reservation_window_only_price_groups")
+  end
 
   def self.base
     globals.find_by(name: Settings.price_group.name.base)
@@ -111,6 +116,10 @@ class PriceGroup < ApplicationRecord
     return true if external_subsidy? && SettingsHelper.feature_on?("pricing.external_price_group_subsidies")
 
     false
+  end
+
+  def reservation_window_only?
+    self.class.reservation_window_only_enabled? && super
   end
 
   def self.available_parent_groups(_facility)

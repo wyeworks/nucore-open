@@ -70,7 +70,7 @@ class PriceGroupsController < ApplicationController
 
   # POST /price_groups
   def create
-    @price_group = PriceGroup.new(price_group_params.merge(facility: current_facility))
+    @price_group = PriceGroup.new(create_price_group_params.merge(facility: current_facility))
     if @price_group.save
       flash[:notice] = I18n.t("controllers.price_groups.create.notice")
       redirect_to [current_facility, @price_group]
@@ -131,6 +131,12 @@ class PriceGroupsController < ApplicationController
     permitted = %i[name display_order is_internal is_hidden admin_editable facility_id]
     permitted << :parent_price_group_id if SettingsHelper.feature_on?("pricing.external_price_group_subsidies")
     params.require(:price_group).permit(permitted)
+  end
+
+  def create_price_group_params
+    return price_group_params unless PriceGroup.reservation_window_only_enabled?
+
+    price_group_params.merge(params.require(:price_group).permit(:reservation_window_only))
   end
 
   def set_available_parent_groups

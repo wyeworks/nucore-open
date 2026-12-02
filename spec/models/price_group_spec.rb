@@ -35,6 +35,24 @@ RSpec.describe PriceGroup do
     expect(price_group2.errors[:name]).to be_present
   end
 
+  describe "reservation_window_only" do
+    it "defaults to false" do
+      expect(price_group).not_to be_reservation_window_only
+    end
+
+    it "can be set on a facility price group" do
+      expect(build(:price_group, :reservation_window_only, facility:)).to be_valid
+    end
+
+    it "cannot be set on a global price group" do
+      global_group = build(:price_group, :global, reservation_window_only: true)
+
+      expect(global_group).not_to be_valid
+      expect(global_group.errors[:reservation_window_only]).to be_present
+    end
+
+  end
+
   context "can_purchase?" do
     before :each do
       @facility_account = create(:facility_account, facility: @facility)

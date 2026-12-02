@@ -1061,6 +1061,8 @@ en:
     price_group_fields:
       internal_instruction: "Check this box if this price group is internal:"
       hidden_instruction: "Check this box if this price group is no longer used:"
+      reservation_window_only_instruction: "Check this box if this group is only used to grant a reservation window. It will not be used for pricing and cannot have price rules. This cannot be changed after the group is created."
+      reservation_window_only_notice: "This group is only used to grant a reservation window. It is not used for pricing."
       subsidy_instruction: "Make this price group a subsidy:"
       subsidy_of: "Subsidy of"
       not_a_subsidy: "-- Not a subsidy --"
@@ -1090,6 +1092,7 @@ en:
         users: "Number of Users"
         accounts: "Number of Payment Sources"
         is_hidden: "Is Hidden?"
+        reservation_window_only: "Reservation Window Only?"
     show:
       users:
         add_user: "Add User"

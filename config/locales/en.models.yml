@@ -99,6 +99,10 @@ en:
           attributes:
             product_id:
               taken: "%{product} is already in a group"
+        price_group:
+          attributes:
+            reservation_window_only:
+              global: cannot be set on a global price group
 
         reservation:
           cannot_be_completed_in_future: You cannot complete a future reservation.
@@ -372,6 +376,7 @@ en:
       price_group:
         is_internal: Is Internal?
         is_hidden: Is Hidden?
+        reservation_window_only: Reservation Window Only?
       price_policy:
         type: Type
         can_purchase: Can Purchase?

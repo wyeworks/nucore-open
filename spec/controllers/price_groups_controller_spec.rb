@@ -30,6 +30,28 @@ RSpec.describe PriceGroupsController do
     end
   end
 
+  describe "POST #create" do
+    let(:price_group_params) { attributes_for(:price_group).merge(name: "New Group", reservation_window_only: true) }
+
+    before { sign_in @admin }
+
+    context "when reservation window only price groups are on", feature_setting: { "pricing.reservation_window_only_price_groups" => true } do
+      it "sets reservation_window_only" do
+        post :create, params: @params.merge(price_group: price_group_params)
+
+        expect(PriceGroup.find_by(name: "New Group")).to be_reservation_window_only
+      end
+    end
+
+    context "when reservation window only price groups are off", feature_setting: { "pricing.reservation_window_only_price_groups" => false } do
+      it "ignores reservation_window_only" do
+        post :create, params: @params.merge(price_group: price_group_params)
+
+        expect(PriceGroup.find_by(name: "New Group").read_attribute(:reservation_window_only)).to be(false)
+      end
+    end
+  end
+
   context "with a price group id parameter" do
     let(:price_group) { create(:price_group, facility:) }
 
@@ -163,6 +185,16 @@ RSpec.describe PriceGroupsController do
           expect(assigns(:price_group)).to be_kind_of(PriceGroup).and eq(price_group)
           expect(flash[:notice]).to include("successfully updated")
           is_expected.to redirect_to([facility, price_group])
+        end
+      end
+
+      context "when trying to change reservation_window_only", feature_setting: { "pricing.reservation_window_only_price_groups" => true } do
+        before { sign_in @admin }
+
+        it "does not change it on an existing group" do
+          put :update, params: @params.merge(price_group: { reservation_window_only: true })
+
+          expect(price_group.reload).not_to be_reservation_window_only
         end
       end
     end
