@@ -438,6 +438,8 @@ en:
         unassigned_total: Total
         user: Ordered For
       order_import:
+        canceled_at: Canceled at
+        canceled_by: Canceled by
         created_at: Uploaded at
         creator: Imported by
         error_file: Error report

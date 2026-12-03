@@ -37,6 +37,7 @@ class Ability
       merge(FacilityUserPermissionAbility.new(user, resource, controller))
 
       cannot :unreconcile, OrderDetail
+      cannot :bulk_cancel, OrderImport
     end
 
     ability_extender.extend(user, resource)
