@@ -2,7 +2,7 @@
   .row
     .col-md-6
       = simple_fields_for @order do |order_fields|
-        - accounts = @accounts_for_cross_core_project || @order.user.accounts_for_product(@instrument)
+        - accounts = @reservation_window&.accounts || @accounts_for_cross_core_project || @order.user.accounts_for_product(@instrument)
 
         - selected_account_id = @order.account_id || params[:order_account]
         - if selected_account_id.blank? && accounts.count == 1
@@ -10,7 +10,7 @@
 
         = order_fields.input :account,
           collection: accounts,
-          input_html: { name: "order_account" },
+          input_html: { name: "order_account", class: "js--reservationAccount", data: { max_dates: @reservation_window&.max_dates_by_account } },
           prompt: t(".prompt"),
           selected: selected_account_id
 

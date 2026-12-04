@@ -175,7 +175,7 @@ class FacilityEstimatesController < ApplicationController
   end
 
   def set_price_groups
-    @price_groups = current_facility.price_groups.map { |pg| [pg.name, pg.id] }
+    @price_groups = current_facility.price_groups.for_pricing.map { |pg| [pg.name, pg.id] }
   end
 
   def set_collections_for_select

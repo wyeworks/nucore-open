@@ -76,6 +76,63 @@ RSpec.describe PriceGroupProductsController do
       assert_update_redirect
     end
 
+    context "with a reservation window only price group and the feature off", feature_setting: { "pricing.reservation_window_only_price_groups" => false } do
+      let!(:window_only_group) { create(:price_group, :reservation_window_only, facility: @authable) }
+
+      before { maybe_grant_always_sign_in :director }
+
+      it "lists the group with the pricing groups" do
+        get :edit, params: @params.slice(:facility_id, :id)
+
+        expect(assigns(:price_group_products).map(&:price_group)).to include(window_only_group)
+        expect(assigns(:window_only_price_group_products)).to be_empty
+      end
+    end
+
+    context "with a reservation window only price group and the feature on", feature_setting: { "pricing.reservation_window_only_price_groups" => true } do
+      let!(:window_only_group) { create(:price_group, :reservation_window_only, facility: @authable) }
+
+      before { maybe_grant_always_sign_in :director }
+
+      it "sets the window even though the group has no price policies" do
+        @params[pg_key(window_only_group)] = { reservation_window: 90 }
+        do_request
+
+        pgp = PriceGroupProduct.find_by(price_group: window_only_group, product: @product)
+        expect(pgp.reservation_window).to eq(90)
+        assert_successful_update
+      end
+
+      it "removes the window when it is left blank" do
+        PriceGroupProduct.create!(price_group: window_only_group, product: @product, reservation_window: 90)
+        @params[pg_key(window_only_group)] = { reservation_window: "" }
+        do_request
+
+        expect(PriceGroupProduct.find_by(price_group: window_only_group, product: @product)).to be_nil
+        assert_successful_update
+      end
+
+      it "lists the group separately from the pricing groups" do
+        get :edit, params: @params.slice(:facility_id, :id)
+
+        expect(assigns(:window_only_price_group_products).map(&:price_group)).to eq([window_only_group])
+        expect(assigns(:price_group_products).map(&:price_group)).not_to include(window_only_group)
+        expect(response.body).to include("Reservation Window Only Groups")
+      end
+
+      it "ignores the group on non-instruments" do
+        @product = create(:item, facility: @authable)
+        create_price_group_products
+        PriceGroupProduct.where(price_group: window_only_group, product: @product).destroy_all
+        @params[:id] = @product.url_name
+        @params[pg_key(window_only_group)] = { reservation_window: 90 }
+        do_request
+
+        expect(PriceGroupProduct.find_by(price_group: window_only_group, product: @product)).to be_nil
+        assert_successful_update
+      end
+    end
+
     it "should not error if no reservation window given on non-instrument" do
       @product = FactoryBot.create(:item, facility: @authable)
       create_price_group_products

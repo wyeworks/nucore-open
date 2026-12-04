@@ -35,6 +35,27 @@ $(document).ready(function() {
 
   $('.copy_actual_from_reservation a').click(copyReservationTimeIntoActual);
 
+  /*
+   * The reservation window depends on the account being charged, so narrow
+   * the date pickers and calendar to the selected account's last date.
+   * With no account selected, allow the latest date of any account.
+   */
+  function updateMaxDateForAccount() {
+    const accountSelect = $(".js--reservationAccount");
+    const maxDates = accountSelect.data("max-dates");
+    if (!maxDates) return;
+
+    const allDates = Object.values(maxDates).sort();
+    const maxDate = maxDates[accountSelect.val()] || allDates[allDates.length - 1];
+    if (!maxDate) return;
+
+    $('[name="reservation[reserve_start_date]"], [name="reservation[reserve_end_date]"]').attr("max", maxDate);
+    window.maxDate = maxDate.replace(/-/g, "");
+  }
+
+  $(".js--reservationAccount").change(updateMaxDateForAccount);
+  updateMaxDateForAccount();
+
   const reservationFormEl = $(".js--reservationForm");
   const formHandlerOpts = {
     "start": [

@@ -245,6 +245,8 @@ module Reservations::Validations
   end
 
   def default_reservation_window
+    return PriceGroupProduct::DEFAULT_RESERVATION_WINDOW if PriceGroup.reservation_window_only_enabled?
+
     product.price_group_products.map(&:reservation_window).min
   end
 

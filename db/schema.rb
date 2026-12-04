@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.0].define(version: 2026_11_17_185854) do
+ActiveRecord::Schema[8.0].define(version: 2026_12_01_134540) do
   create_table "account_facility_joins", id: :integer, charset: "utf8mb3", force: :cascade do |t|
     t.integer "facility_id", null: false
     t.integer "account_id", null: false
@@ -599,6 +599,7 @@ ActiveRecord::Schema[8.0].define(version: 2026_11_17_185854) do
     t.boolean "global", default: false, null: false
     t.boolean "is_hidden", default: false, null: false
     t.integer "parent_price_group_id"
+    t.boolean "reservation_window_only", default: false, null: false
     t.index ["facility_id", "name"], name: "index_price_groups_on_facility_id_and_name"
     t.index ["parent_price_group_id"], name: "index_price_groups_on_parent_price_group_id"
   end

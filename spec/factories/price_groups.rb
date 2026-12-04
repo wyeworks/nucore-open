@@ -29,6 +29,11 @@ FactoryBot.define do
       is_hidden { true }
       sequence(:name, "AAAAAA") { |n| "Hidden Group #{n}" }
     end
+
+    trait :reservation_window_only do
+      reservation_window_only { true }
+      sequence(:name, "AAAAAA") { |n| "Reservation Window Group #{n}" }
+    end
   end
 
   factory :price_group_product do

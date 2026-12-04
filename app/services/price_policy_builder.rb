@@ -65,7 +65,7 @@ class PricePolicyBuilder
   def get_price_policies
     return [] unless editable?
 
-    price_groups = facility.price_groups.visible.to_a
+    price_groups = facility.price_groups.visible.for_pricing.to_a
     ordered_groups = PriceGroup.ordered_with_subsidies(price_groups)
 
     ordered_groups.map do |price_group|
