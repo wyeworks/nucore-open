@@ -103,6 +103,19 @@ RSpec.describe PriceGroupProductsController do
         assert_successful_update
       end
 
+      ["abc", "-5", "0", "3.5"].each do |invalid_window|
+        it "does not save #{invalid_window.inspect} as the window" do
+          PriceGroupProduct.create!(price_group: window_only_group, product: @product, reservation_window: 90)
+          @params[pg_key(window_only_group)] = { reservation_window: invalid_window }
+          do_request
+
+          expect(PriceGroupProduct.find_by(price_group: window_only_group, product: @product).reservation_window).to eq(90)
+          expect(flash[:error]).to include("must be a whole number of days greater than 0")
+          expect(flash[:notice]).to be_nil
+          assert_update_redirect
+        end
+      end
+
       it "removes the window when it is left blank" do
         PriceGroupProduct.create!(price_group: window_only_group, product: @product, reservation_window: 90)
         @params[pg_key(window_only_group)] = { reservation_window: "" }

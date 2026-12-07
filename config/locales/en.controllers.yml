@@ -148,6 +148,10 @@ en:
         saving_error: Failed to skip missing form
         file_not_missing: No missing form found
 
+    price_group_products:
+      update:
+        invalid_reservation_window: "The reservation window for the %{groups} must be a whole number of days greater than 0."
+
     price_groups:
       create:
         notice: "Price Group was successfully created"

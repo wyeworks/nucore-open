@@ -22,13 +22,21 @@ class PriceGroupProductsController < ApplicationController
 
   def update
     window_errors = []
+    invalid_window_only_groups = []
 
     @price_groups.each do |pg|
       pg_key = :"price_group_#{pg.id}"
       pgp = PriceGroupProduct.find_by(price_group_id: pg.id, product_id: @product.id)
 
       if pg.reservation_window_only?
-        update_reservation_window_only(pg, pgp, params.dig(pg_key, :reservation_window)) if @is_instrument
+        next unless @is_instrument
+
+        reservation_window = params.dig(pg_key, :reservation_window)
+        if valid_reservation_window_only?(reservation_window)
+          update_reservation_window_only(pg, pgp, reservation_window)
+        else
+          invalid_window_only_groups << pg.name
+        end
       elsif params[pg_key].blank?
         pgp.destroy if pgp
       else
@@ -44,16 +52,24 @@ class PriceGroupProductsController < ApplicationController
       end
     end
 
-    if window_errors.blank?
+    errors = []
+    errors << "Please assign a reservation window for the #{window_errors.to_sentence}" if window_errors.any?
+    errors << I18n.t("controllers.price_group_products.update.invalid_reservation_window", groups: invalid_window_only_groups.to_sentence) if invalid_window_only_groups.any?
+
+    if errors.empty?
       flash[:notice] = "Pricing restrictions successfully updated."
     else
-      flash[:error] = "Please assign a reservation window for the #{window_errors.to_sentence}"
+      flash[:error] = errors.join(" ")
     end
 
     redirect_to edit_facility_price_group_product_path(current_facility, @product)
   end
 
   private
+
+  def valid_reservation_window_only?(reservation_window)
+    reservation_window.blank? || Integer(reservation_window, 10, exception: false)&.positive?
+  end
 
   def update_reservation_window_only(price_group, price_group_product, reservation_window)
     if reservation_window.blank?
