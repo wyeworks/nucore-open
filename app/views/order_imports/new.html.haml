@@ -38,7 +38,7 @@
         %th= OrderImport.human_attribute_name(:error_file)
         - if bulk_cancel_enabled
           %th= OrderImport.human_attribute_name(:canceled_at)
-          %th
+        %th
     %tbody
       - @order_imports.each do |order_import|
         %tr
@@ -58,6 +58,6 @@
             %td
               - if order_import.canceled?
                 = text("history.canceled", date: l(order_import.canceled_at, format: :usa), user: order_import.canceled_by)
-            %td= link_to text("history.view"), facility_order_import_path(current_facility, order_import)
+          %td= link_to text("history.view"), facility_order_import_path(current_facility, order_import)
 
   %p= will_paginate(@order_imports)

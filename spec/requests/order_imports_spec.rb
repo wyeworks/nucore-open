@@ -18,20 +18,10 @@ RSpec.describe "order imports" do
         expect(page).to have_link(order_import.upload_file.name)
       end
 
-      context "when bulk cancel is enabled", feature_setting: { "orders.bulk_cancel_order_imports" => true } do
-        it "links to the import detail" do
-          get new_facility_order_import_path(facility)
+      it "links to the import detail" do
+        get new_facility_order_import_path(facility)
 
-          expect(page).to have_link("View", href: facility_order_import_path(facility, order_import))
-        end
-      end
-
-      context "when bulk cancel is disabled", feature_setting: { "orders.bulk_cancel_order_imports" => false } do
-        it "does not link to the import detail" do
-          get new_facility_order_import_path(facility)
-
-          expect(page).not_to have_link("View")
-        end
+        expect(page).to have_link("View", href: facility_order_import_path(facility, order_import))
       end
     end
   end
@@ -53,6 +43,26 @@ RSpec.describe "order imports" do
           get facility_order_import_path(facility, order_import)
 
           expect(page).to have_content("1 transaction from this bulk import is reconciled.")
+          expect(page).not_to have_button("Cancel All Transactions")
+        end
+
+        it "shows a warning instead of the cancel button when a transaction is in a journal" do
+          journal = create(:journal, facility:, updated_by: 1, reference: "xyz")
+          create(:journal_row, journal:, order_detail:)
+          order_detail.update!(journal:)
+
+          get facility_order_import_path(facility, order_import)
+
+          expect(page).to have_content("1 transaction from this bulk import is in a journal.")
+          expect(page).not_to have_button("Cancel All Transactions")
+        end
+
+        it "hides the cancel button when every transaction is already canceled" do
+          order_detail.update_columns(state: "canceled", order_status_id: OrderStatus.canceled.id)
+
+          get facility_order_import_path(facility, order_import)
+
+          expect(page).to have_link(order_detail.to_s)
           expect(page).not_to have_button("Cancel All Transactions")
         end
 
@@ -88,10 +98,12 @@ RSpec.describe "order imports" do
     context "when the feature is disabled", feature_setting: { "orders.bulk_cancel_order_imports" => false } do
       before { login_as create(:user, :administrator) }
 
-      it "responds not found for the detail page" do
+      it "shows the transactions without the cancel button" do
         get facility_order_import_path(facility, order_import)
 
-        expect(response).to have_http_status(:not_found)
+        expect(response).to have_http_status(:ok)
+        expect(page).to have_link(order_detail.to_s)
+        expect(page).not_to have_button("Cancel All Transactions")
       end
 
       it "responds not found for the cancel" do

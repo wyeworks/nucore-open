@@ -33,8 +33,12 @@ module OrderImports
       order_import.order_details.where(state: "reconciled")
     end
 
+    def journaled_order_details
+      pending_order_details.where.not(journal_id: nil)
+    end
+
     def cancelable_order_details
-      order_import.order_details.where.not(state: %w[canceled reconciled]).includes(:order, :journal, :statement, :journal_rows).order(:id)
+      pending_order_details.includes(:order, :journal, :statement, :journal_rows).order(:id)
     end
 
     def canceled_reason
@@ -43,6 +47,10 @@ module OrderImports
 
     private
 
+    def pending_order_details
+      order_import.order_details.where.not(state: %w[canceled reconciled])
+    end
+
     def valid?
       if order_import.canceled?
         errors << I18n.t("services.order_imports.bulk_canceler.errors.already_canceled")
@@ -50,16 +58,16 @@ module OrderImports
         errors << I18n.t("services.order_imports.bulk_canceler.errors.no_order_details")
       elsif reconciled_order_details.exists?
         errors << I18n.t("services.order_imports.bulk_canceler.errors.reconciled", count: reconciled_order_details.count)
+      elsif journaled_order_details.exists?
+        errors << I18n.t("services.order_imports.bulk_canceler.errors.journaled", count: journaled_order_details.count)
+      elsif cancelable_order_details.none?
+        errors << I18n.t("services.order_imports.bulk_canceler.errors.all_canceled")
       end
 
       errors.empty?
     end
 
     def cancel(order_detail)
-      if order_detail.journal_id.present?
-        OrderDetailJournalRemover.remove_from_journal(order_detail)
-        order_detail.journal_rows.reset
-      end
       order_detail.canceled_reason = canceled_reason
       order_detail.update_order_status!(user, OrderStatus.canceled, admin: true)
       @canceled_count += 1

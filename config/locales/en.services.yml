@@ -11,6 +11,10 @@ en:
         errors:
           already_canceled: "This bulk import has already been canceled."
           no_order_details: "This bulk import has no transactions to cancel."
+          journaled:
+            one: "%{count} transaction from this bulk import is in a journal. Remove it from the journal before canceling the import."
+            other: "%{count} transactions from this bulk import are in a journal. Remove them from the journal before canceling the import."
+          all_canceled: "Every transaction from this bulk import is already canceled."
           reconciled:
             one: "%{count} transaction from this bulk import is reconciled. Unreconcile it before canceling the import."
             other: "%{count} transactions from this bulk import are reconciled. Unreconcile them before canceling the import."

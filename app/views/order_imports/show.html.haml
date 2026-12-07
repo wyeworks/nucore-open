@@ -24,16 +24,18 @@
 %h3= text("transactions.head")
 
 - if @order_details.any?
-  - if !@order_import.canceled? && can?(:bulk_cancel, @order_import)
-    - reconciled_count = @order_details.count(&:reconciled?)
-    - if reconciled_count > 0
-      .alert.alert-warning#bulk-cancel-blocked= text("reconciled_warning", count: reconciled_count)
-    - else
+  - if SettingsHelper.feature_on?("orders.bulk_cancel_order_imports") && !@order_import.canceled? && can?(:bulk_cancel, @order_import)
+    - reconciled_count = @bulk_canceler.reconciled_order_details.count
+    - journaled_count = @bulk_canceler.journaled_order_details.count
+    - if reconciled_count > 0 || journaled_count > 0
+      .alert.alert-warning#bulk-cancel-blocked
+        = reconciled_count > 0 ? text("reconciled_warning", count: reconciled_count) : text("journaled_warning", count: journaled_count)
+    - elsif @bulk_canceler.cancelable_order_details.exists?
       .table-actions.text-right
         = button_to text("bulk_cancel.submit"),
           bulk_cancel_facility_order_import_path(current_facility, @order_import),
           class: ["btn", "btn-danger"],
-          data: { confirm: text("bulk_cancel.confirm", count: @order_details.count { |od| !od.canceled? }), disable_with: t("shared.loading") }
+          data: { disable_with: t("shared.loading") }
   %table.table.table-striped.table-hover#order-import-transactions
     %thead
       %tr
@@ -65,5 +67,6 @@
               = text("transactions.statement", invoice_number: order_detail.statement.invoice_number)
           %td= order_detail.canceled_reason
           %td.currency= presenter.wrapped_total
+  = will_paginate(@order_details)
 - else
   %p= text("transactions.none")

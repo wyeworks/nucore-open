@@ -69,6 +69,17 @@ RSpec.describe OrderImports::BulkCanceler do
       end
     end
 
+    context "when every transaction is already canceled" do
+      before { order_details.each { |order_detail| order_detail.update_columns(state: "canceled", order_status_id: OrderStatus.canceled.id) } }
+
+      it "does nothing" do
+        expect(canceler.cancel_all).to be(false)
+        expect(canceler.errors).to contain_exactly("Every transaction from this bulk import is already canceled.")
+        expect(order_import.reload).not_to be_canceled
+        expect(LogEvent.where(loggable: order_import, event_type: "bulk_canceled")).to be_empty
+      end
+    end
+
     context "when a transaction is reconciled" do
       before { order_details.first.update_columns(state: "reconciled") }
 
@@ -89,28 +100,25 @@ RSpec.describe OrderImports::BulkCanceler do
         order_detail.update!(journal:)
       end
 
-      it "removes it from the journal and cancels it" do
-        expect(canceler.cancel_all).to be(true)
-
-        expect(order_detail.reload).to be_canceled
-        expect(order_detail.journal_id).to be_nil
-        expect(journal.reload.order_details).not_to include(order_detail)
-      end
-
-      context "when the account recreates journal rows on update" do
-        before { allow_any_instance_of(Account).to receive(:recreate_journal_rows_on_order_detail_update?).and_return(true) }
-
-        it "does not add it back to the journal" do
-          expect(canceler.cancel_all).to be(true)
-
-          expect(order_detail.reload).to be_canceled
-          expect(JournalRow.where(order_detail:)).to be_empty
-        end
+      it "does not cancel anything" do
+        expect(canceler.cancel_all).to be(false)
+        expect(canceler.errors).to contain_exactly("1 transaction from this bulk import is in a journal. Remove it from the journal before canceling the import.")
+        expect(order_detail.reload).to be_complete
+        expect(order_detail.journal).to eq(journal)
+        expect(order_details.last.reload).to be_complete
+        expect(order_import.reload).not_to be_canceled
       end
     end
 
     context "when a transaction fails to cancel" do
-      before { order_details.last.update_columns(journal_id: create(:journal, facility:, updated_by: 1, reference: "xyz").id) }
+      before do
+        failing_id = order_details.last.id
+        allow_any_instance_of(OrderDetail).to receive(:update_order_status!).and_wrap_original do |original, *args, **kwargs|
+          raise ActiveRecord::RecordNotSaved, "Failed to save" if original.receiver.id == failing_id
+
+          original.call(*args, **kwargs)
+        end
+      end
 
       it "rolls back every transaction" do
         expect(canceler.cancel_all).to be(false)

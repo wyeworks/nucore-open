@@ -103,6 +103,7 @@ Grouped under `feature.notifications`.
 
 Grouped under `feature.orders`.
 
+* `bulk_cancel_order_imports`: Allow Global Admins to cancel every transaction created by a bulk import from the bulk import detail page.
 * `export_order_disputes`: Include dispute information on order details report.
 * `my_files`: Enable My Files section for users which shows files attached to orders.
 * `price_change_reason_required`: Require a note to manually change order price.

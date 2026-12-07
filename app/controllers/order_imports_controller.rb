@@ -6,7 +6,7 @@ class OrderImportsController < ApplicationController
   admin_tab     :all
   before_action :check_acting_as
   before_action :init_current_facility
-  before_action :ensure_bulk_cancel_enabled, only: [:show, :bulk_cancel]
+  before_action :ensure_bulk_cancel_enabled, only: [:bulk_cancel]
   before_action :order_import, only: [:show, :bulk_cancel]
 
   authorize_resource
@@ -20,7 +20,8 @@ class OrderImportsController < ApplicationController
     @order_details = order_import.order_details
                                  .includes(:product, :account, :order_status, :journal, :statement, order: :user)
                                  .order(:order_id, :id)
-                                 .to_a
+                                 .paginate(page: params[:page])
+    @bulk_canceler = OrderImports::BulkCanceler.new(order_import, session_user)
   end
 
   def new
