@@ -35,6 +35,41 @@ RSpec.describe PriceGroup do
     expect(price_group2.errors[:name]).to be_present
   end
 
+  describe "reservation_window_only" do
+    it "defaults to false" do
+      expect(price_group).not_to be_reservation_window_only
+    end
+
+    it "can be set on a facility price group" do
+      expect(build(:price_group, :reservation_window_only, facility:)).to be_valid
+    end
+
+    it "cannot be set on a global price group" do
+      global_group = build(:price_group, :global, reservation_window_only: true)
+
+      expect(global_group).not_to be_valid
+      expect(global_group.errors[:reservation_window_only]).to be_present
+    end
+
+    describe "when the feature is off", feature_setting: { "pricing.reservation_window_only_price_groups" => false } do
+      let!(:window_only_group) { create(:price_group, :reservation_window_only, facility:) }
+
+      it "treats a flagged group as a pricing group" do
+        expect(window_only_group).not_to be_reservation_window_only
+        expect(described_class.for_pricing).to include(price_group, window_only_group)
+      end
+    end
+
+    describe "scopes", feature_setting: { "pricing.reservation_window_only_price_groups" => true } do
+      let!(:window_only_group) { create(:price_group, :reservation_window_only, facility:) }
+
+      it "excludes reservation window only groups from pricing" do
+        expect(described_class.for_pricing).to include(price_group)
+        expect(described_class.for_pricing).not_to include(window_only_group)
+      end
+    end
+  end
+
   context "can_purchase?" do
     before :each do
       @facility_account = create(:facility_account, facility: @facility)

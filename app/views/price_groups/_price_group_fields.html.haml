@@ -3,6 +3,14 @@
 
 = f.input :name
 
+- if f.object.new_record? && PriceGroup.reservation_window_only_enabled?
+  .well.well-sm
+    %p.help-block= t(".reservation_window_only_instruction")
+
+    = f.input :reservation_window_only, as: :boolean, inline_label: true, label: false
+- elsif f.object.reservation_window_only?
+  %p.alert.alert-info= t(".reservation_window_only_notice")
+
 .well.well-sm
   %p.help-block= t(".internal_instruction")
 

@@ -32,4 +32,19 @@
           - if @is_instrument
             %td= text_field_tag "price_group_#{price_group.id}[reservation_window]", price_group_product.reservation_window, disabled: !is_current || cannot?(:update, PriceGroupProduct), class: "form-control"
 
+  - if @window_only_price_group_products.present?
+    %h3= t(".reservation_window_only.title")
+    %p= t(".reservation_window_only.intro")
+    %table.table.table-striped.table-hover.js--reservationWindowOnly
+      %thead
+        %tr
+          %th= PriceGroup.model_name.human
+          %th= t(".reservation_window_only.window")
+      %tbody
+        - @window_only_price_group_products.each do |price_group_product|
+          - price_group = price_group_product.price_group
+          %tr
+            %td= price_group.name
+            %td= text_field_tag "price_group_#{price_group.id}[reservation_window]", price_group_product.reservation_window, disabled: cannot?(:update, PriceGroupProduct), class: "form-control"
+
   = submit_tag "Save restrictions", class: :btn if can? :update, PriceGroupProduct

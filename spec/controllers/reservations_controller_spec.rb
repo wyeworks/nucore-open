@@ -1082,11 +1082,20 @@ RSpec.describe ReservationsController, feature_setting: { "reservations.auto_end
         expect(response).to be_successful
       end
 
-      it "uses the maxiumum reservation window" do
-        FactoryBot.create(:price_group_product, product: @instrument, price_group: FactoryBot.create(:price_group, facility: @authable), reservation_window: 7)
-        FactoryBot.create(:price_group_product, product: @instrument, price_group: FactoryBot.create(:price_group, facility: @authable), reservation_window: 21)
+      it "uses the maxiumum reservation window", feature_setting: { "reservations.auto_end_reservations_on_next_start": false, "pricing.reservation_window_only_price_groups": false } do
+        create(:price_group_product, product: @instrument, price_group: create(:price_group, facility: @authable), reservation_window: 7)
+        create(:price_group_product, product: @instrument, price_group: create(:price_group, facility: @authable), reservation_window: 21)
         do_request
         expect(assigns(:reservation_window).max_window).to eq(21)
+      end
+
+      context "with reservation window only price groups enabled", feature_setting: { "reservations.auto_end_reservations_on_next_start": false, "pricing.reservation_window_only_price_groups": true } do
+        it "does not offer windows of groups the user is not in" do
+          create(:price_group_product, product: @instrument, price_group: create(:price_group, facility: @authable), reservation_window: 7)
+          create(:price_group_product, product: @instrument, price_group: create(:price_group, facility: @authable), reservation_window: 21)
+          do_request
+          expect(assigns(:reservation_window).max_window).to eq(PriceGroupProduct::DEFAULT_RESERVATION_WINDOW)
+        end
       end
     end
 

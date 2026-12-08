@@ -77,6 +77,12 @@ RSpec.describe Reports::PriceListReport do
         .to eq(PriceGroup.visible.count)
     end
 
+    it "does not emit columns for reservation window only price groups", feature_setting: { "pricing.reservation_window_only_price_groups" => true } do
+      create(:price_group, :reservation_window_only, facility:, name: "Window Only")
+
+      expect(rows.headers).not_to include("Window Only (#{facility.abbreviation}) - #{policy_header(:unit_cost)}")
+    end
+
     it "qualifies a facility price group with the facility abbreviation" do
       other_facility = create(:setup_facility, name: "Bio Imaging")
       create(:price_group, facility:, name: "Shared Rate")

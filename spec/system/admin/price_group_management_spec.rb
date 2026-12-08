@@ -267,5 +267,60 @@ RSpec.describe "Managing Price Groups", :aggregate_failures do
     end
   end
 
+  describe "reservation window only price groups", feature_setting: { "pricing.facility_directors_can_manage_price_groups" => true } do
+    let(:user) { create(:user, :facility_director, facility:) }
+
+    before { login_as user }
+
+    context "when the feature is on", feature_setting: { "pricing.reservation_window_only_price_groups" => true } do
+      it "creates a reservation window only price group" do
+        visit new_facility_price_group_path(facility)
+        fill_in "Name", with: "Smith Lab Window"
+        check "Reservation Window Only?"
+
+        expect { click_button "Create" }.to change(PriceGroup, :count).by(1)
+        expect(PriceGroup.find_by(name: "Smith Lab Window")).to be_reservation_window_only
+      end
+
+      it "creates a pricing price group when the box is not checked" do
+        visit new_facility_price_group_path(facility)
+        fill_in "Name", with: "Regular Group"
+        click_button "Create"
+
+        expect(PriceGroup.find_by(name: "Regular Group")).not_to be_reservation_window_only
+      end
+
+      it "does not allow changing the flag when editing" do
+        price_group = create(:price_group, :reservation_window_only, facility:)
+        visit edit_facility_price_group_path(facility, price_group)
+
+        expect(page).not_to have_field("Reservation Window Only?")
+        expect(page).to have_content("This group is only used to grant a reservation window")
+      end
+
+      it "shows the flag on the index" do
+        create(:price_group, :reservation_window_only, facility:)
+        visit facility_price_groups_path(facility)
+
+        expect(page).to have_content("Reservation Window Only?")
+      end
+    end
+
+    context "when the feature is off", feature_setting: { "pricing.reservation_window_only_price_groups" => false } do
+      it "does not show the checkbox" do
+        visit new_facility_price_group_path(facility)
+
+        expect(page).not_to have_field("Reservation Window Only?")
+      end
+
+      it "does not show the column on the index when no group is flagged" do
+        create(:price_group, facility:)
+        visit facility_price_groups_path(facility)
+
+        expect(page).not_to have_content("Reservation Window Only?")
+      end
+    end
+  end
+
   # TODO: Move tests out of price_groups_controller_spec.rb
 end

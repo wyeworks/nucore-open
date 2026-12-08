@@ -75,6 +75,22 @@ RSpec.describe "FacilityEstimatesController" do
     end
   end
 
+  describe "price group options", feature_setting: { "pricing.reservation_window_only_price_groups" => true } do
+    let(:facility) { create(:setup_facility) }
+    let(:user) { create(:user, :administrator) }
+    let!(:pricing_group) { create(:price_group, facility:, name: "Pricing Group") }
+    let!(:window_only_group) { create(:price_group, :reservation_window_only, facility:, name: "Window Only Group") }
+
+    before { login_as user }
+
+    it "does not offer reservation window only price groups" do
+      get new_facility_estimate_path(facility)
+
+      expect(page).to have_select(:estimate_price_group_id, with_options: [pricing_group.name])
+      expect(page).not_to have_select(:estimate_price_group_id, with_options: [window_only_group.name])
+    end
+  end
+
   describe "show" do
     let(:facility) { create(:setup_facility) }
     let(:estimate) { create(:estimate, facility:) }

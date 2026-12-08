@@ -14,6 +14,7 @@
 - if @price_groups.empty?
   %p.alert.alert-info= t(".notice")
 - else
+  - show_reservation_window_only = PriceGroup.reservation_window_only_enabled?
   %table.table.table-striped.table-hover
     %thead
       %tr
@@ -24,6 +25,8 @@
         %th= t(".th.users")
         %th= t(".th.accounts")
         %th= t(".th.is_hidden")
+        - if show_reservation_window_only
+          %th= t(".th.reservation_window_only")
     %tbody
       - @price_groups.each do |price_group|
         %tr
@@ -55,3 +58,5 @@
 
           %td= price_group.account_price_group_members.count
           %td= t(".#{price_group.is_hidden.to_s}")
+          - if show_reservation_window_only
+            %td= t(".#{price_group.reservation_window_only?}")

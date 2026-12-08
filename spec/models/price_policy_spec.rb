@@ -39,6 +39,29 @@ RSpec.describe PricePolicy do
     end
   end
 
+  describe "price group validation", feature_setting: { "pricing.reservation_window_only_price_groups" => true } do
+    let(:window_only_group) { create(:price_group, :reservation_window_only, facility:) }
+
+    it "is invalid for a reservation window only price group" do
+      price_policy = build(:item_price_policy, product: @item, price_group: window_only_group)
+
+      expect(price_policy).not_to be_valid
+      expect(price_policy.errors[:price_group]).to be_present
+    end
+
+    it "is valid for a flagged group when the feature is off", feature_setting: { "pricing.reservation_window_only_price_groups" => false } do
+      price_policy = build(:item_price_policy, product: @item, price_group: window_only_group)
+
+      expect(price_policy).to be_valid
+    end
+
+    it "is valid for a pricing price group" do
+      price_policy = build(:item_price_policy, product: @item, price_group: @price_group)
+
+      expect(price_policy).to be_valid
+    end
+  end
+
   context "expire date" do
     let(:start_date) { 1.year.from_now.change(month: 5, day: 5) }
 
