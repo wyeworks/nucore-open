@@ -350,7 +350,7 @@ GEM
       base64
       ice_cube (~> 0.16)
       logger
-    ice_cube (0.17.0)
+    ice_cube (0.18.0)
     image_processing (2.2.2)
     io-console (0.9.5)
     irb (1.19.0)
