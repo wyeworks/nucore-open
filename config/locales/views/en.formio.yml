@@ -1,0 +1,5 @@
+en:
+  formio:
+    submissions:
+      load_error: "The order form could not be loaded. Please try again later."
+      update_error: "The order form could not be saved. Please try again later."

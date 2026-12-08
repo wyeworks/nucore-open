@@ -1,6 +1,16 @@
-:javascript
-  window.onload = function() {
-    Formio.createForm(document.getElementById('formio'), '#{@formio_url}', {
-      readOnly: true,
-    });
-  };
+- if @submission
+  :javascript
+    window.onload = function() {
+      Formio.createForm(document.getElementById('formio'), #{raw @form_url.to_json}, {
+        readOnly: true,
+      }).then(function(form) {
+        form.submission = #{raw json_escape(@submission.to_json)};
+      });
+    };
+- else
+  :javascript
+    window.onload = function() {
+      Formio.createForm(document.getElementById('formio'), '#{@formio_url}', {
+        readOnly: true,
+      });
+    };
