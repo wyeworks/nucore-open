@@ -135,6 +135,15 @@ RSpec.describe OrderRowImporter do
         subject.import
         expect(subject.errors).to be_empty
       end
+
+      context "when the order import is persisted" do
+        let(:order_import) { create(:order_import, creator: user, facility:) }
+
+        it "links the order details to the import" do
+          subject.import
+          expect(OrderDetail.last.order_import).to eq(order_import)
+        end
+      end
     end
 
     context "with an empty row" do
@@ -564,6 +573,16 @@ RSpec.describe OrderRowImporter do
         it "adds to the existing order" do
           expect { subject.import }.to change(OrderDetail, :count).by(1).and change(Order, :count).by(0)
           expect(OrderDetail.last.order).to eq(existing_order)
+        end
+
+        context "when the order import is persisted" do
+          let(:order_import) { create(:order_import, creator: user, facility:) }
+
+          it "links only the new order detail to the import" do
+            subject.import
+            expect(OrderDetail.last.order_import).to eq(order_import)
+            expect(existing_order.order_details.first.reload.order_import).to be_nil
+          end
         end
       end
 

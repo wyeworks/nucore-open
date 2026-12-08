@@ -5,5 +5,19 @@ en:
     research_safety_adapters:
       scishield_api_client:
         request_failed: "Scishield API error: Unable to access training certificates."
+    order_imports:
+      bulk_canceler:
+        canceled_reason: "Canceled as part of bulk import #%{id} cancellation"
+        errors:
+          already_canceled: "This bulk import has already been canceled."
+          no_order_details: "This bulk import has no transactions to cancel."
+          journaled:
+            one: "%{count} transaction from this bulk import is in a journal. Remove it from the journal before canceling the import."
+            other: "%{count} transactions from this bulk import are in a journal. Remove them from the journal before canceling the import."
+          all_canceled: "Every transaction from this bulk import is already canceled."
+          reconciled:
+            one: "%{count} transaction from this bulk import is reconciled. Unreconcile it before canceling the import."
+            other: "%{count} transactions from this bulk import are reconciled. Unreconcile them before canceling the import."
+          failed: "The bulk import could not be canceled. No transactions were changed. %{error}"
     statement_creator:
       parent_statement_not_found: "Parent statement with invoice number %{invoice_number} not found"

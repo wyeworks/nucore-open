@@ -6,12 +6,22 @@ class OrderImportsController < ApplicationController
   admin_tab     :all
   before_action :check_acting_as
   before_action :init_current_facility
+  before_action :ensure_bulk_cancel_enabled, only: [:bulk_cancel]
+  before_action :order_import, only: [:show, :bulk_cancel]
 
   authorize_resource
 
   def initialize
     @active_tab = "admin_orders"
     super
+  end
+
+  def show
+    @order_details = order_import.order_details
+                                 .includes(:product, :account, :order_status, :journal, :statement, order: :user)
+                                 .order(:order_id, :id)
+                                 .paginate(page: params[:page])
+    @bulk_canceler = OrderImports::BulkCanceler.new(order_import, session_user)
   end
 
   def new
@@ -27,6 +37,18 @@ class OrderImportsController < ApplicationController
     end
 
     redirect_to new_facility_order_import_path
+  end
+
+  def bulk_cancel
+    canceler = OrderImports::BulkCanceler.new(order_import, session_user)
+
+    if canceler.cancel_all
+      flash[:notice] = t("controllers.order_imports.bulk_cancel.success", count: canceler.canceled_count)
+    else
+      flash[:error] = canceler.errors.to_sentence
+    end
+
+    redirect_to facility_order_import_path(current_facility, order_import)
   end
 
   def error_report
@@ -62,6 +84,10 @@ class OrderImportsController < ApplicationController
 
       order_import
     end
+  end
+
+  def ensure_bulk_cancel_enabled
+    raise ActionController::RoutingError, "Bulk cancel of order imports is not enabled" unless SettingsHelper.feature_on?("orders.bulk_cancel_order_imports")
   end
 
   def import_exception_alert(exception)

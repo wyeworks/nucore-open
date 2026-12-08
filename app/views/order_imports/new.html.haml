@@ -26,6 +26,7 @@
       = submit_tag text("submit"), class: ["btn", "btn-primary"], data: { disable_with: text("submit") }
 
 - if @order_imports.any?
+  - bulk_cancel_enabled = SettingsHelper.feature_on?("orders.bulk_cancel_order_imports")
   %h3= text("history.head")
   %table.table.table-striped.table-hover
     %thead
@@ -35,6 +36,9 @@
         %th= OrderImport.human_attribute_name(:processed_at)
         %th= OrderImport.human_attribute_name(:upload_file)
         %th= OrderImport.human_attribute_name(:error_file)
+        - if bulk_cancel_enabled
+          %th= OrderImport.human_attribute_name(:canceled_at)
+        %th
     %tbody
       - @order_imports.each do |order_import|
         %tr
@@ -50,5 +54,10 @@
           %td
             - if order_import.error_file_present?
               = link_to order_import.error_file.name, error_report_facility_order_import_path(current_facility, order_import)
+          - if bulk_cancel_enabled
+            %td
+              - if order_import.canceled?
+                = text("history.canceled", date: l(order_import.canceled_at, format: :usa), user: order_import.canceled_by)
+          %td= link_to text("history.view"), facility_order_import_path(current_facility, order_import)
 
   %p= will_paginate(@order_imports)
