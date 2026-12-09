@@ -16,7 +16,15 @@ RSpec.describe "formio::submissions", type: :request do
     }
   end
 
-  before { login_as user }
+  let(:formio_api_key) { nil }
+  let(:formio_project_host) { nil }
+
+  before do
+    allow(ENV).to receive(:fetch).and_call_original
+    allow(ENV).to receive(:fetch).with("FORMIO_API_KEY", nil).and_return(formio_api_key)
+    allow(ENV).to receive(:fetch).with("FORMIO_PROJECT_HOST", nil).and_return(formio_project_host)
+    login_as user
+  end
 
   describe "#new" do
     it "renders the form correctly" do
@@ -43,8 +51,9 @@ RSpec.describe "formio::submissions", type: :request do
   end
 
   context "with a Form.io API key for the submission's project" do
-    let(:project_host) { "nucore-live.form.io" }
-    let(:form_url) { "https://#{project_host}/servicerequest" }
+    let(:formio_api_key) { "secret-api-key" }
+    let(:formio_project_host) { "nucore-live.form.io" }
+    let(:form_url) { "https://#{formio_project_host}/servicerequest" }
     let(:submission_url) { "#{form_url}/submission/abc123" }
     let(:submission) { { "_id" => "abc123", "data" => { "sampleName" => "Sample </script> 1" } } }
     let(:params) do
@@ -57,10 +66,6 @@ RSpec.describe "formio::submissions", type: :request do
     end
 
     before do
-      allow(ENV).to receive(:fetch).and_call_original
-      allow(ENV).to receive(:fetch).with("FORMIO_API_KEY", nil).and_return("secret-api-key")
-      allow(ENV).to receive(:fetch).with("FORMIO_PROJECT_HOST", nil).and_return(project_host)
-
       ExternalServiceReceiver.create!(
         receiver: order_detail,
         external_service: create(:external_service, location: form_url),
