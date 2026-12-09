@@ -267,12 +267,12 @@ RSpec.describe "Managing Price Groups", :aggregate_failures do
     end
   end
 
-  describe "reservation window only price groups", feature_setting: { "pricing.facility_directors_can_manage_price_groups" => true } do
+  describe "reservation window only price groups" do
     let(:user) { create(:user, :facility_director, facility:) }
 
     before { login_as user }
 
-    context "when the feature is on", feature_setting: { "pricing.reservation_window_only_price_groups" => true } do
+    context "when the feature is on", feature_setting: { "pricing.facility_directors_can_manage_price_groups" => true, "pricing.reservation_window_only_price_groups" => true } do
       it "creates a reservation window only price group" do
         visit new_facility_price_group_path(facility)
         fill_in "Name", with: "Smith Lab Window"
@@ -306,7 +306,7 @@ RSpec.describe "Managing Price Groups", :aggregate_failures do
       end
     end
 
-    context "when the feature is off", feature_setting: { "pricing.reservation_window_only_price_groups" => false } do
+    context "when the feature is off", feature_setting: { "pricing.facility_directors_can_manage_price_groups" => true, "pricing.reservation_window_only_price_groups" => false } do
       it "does not show the checkbox" do
         visit new_facility_price_group_path(facility)
 
