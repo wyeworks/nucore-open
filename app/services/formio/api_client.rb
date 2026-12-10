@@ -22,6 +22,10 @@ module Formio
       handles?(url) && parse(url).path.match?(SUBMISSION_PATH)
     end
 
+    def form_url?(url)
+      handles?(url) && !submission_url?(url)
+    end
+
     def form_url_for(submission_url)
       uri = parse(submission_url)
       uri.path = uri.path.sub(SUBMISSION_PATH, "")
@@ -29,19 +33,34 @@ module Formio
       uri.to_s
     end
 
+    def submission_url_for(form_url, submission)
+      id = submission["_id"].to_s
+      raise Error, "Form.io did not return a submission id" unless id.match?(/\A[0-9a-zA-Z]+\z/)
+
+      "#{form_url.to_s.strip}/submission/#{id}"
+    end
+
     def fetch_submission(url)
+      raise Error, "URL is not a submission of the configured Form.io project" unless submission_url?(url)
+
       request(Net::HTTP::Get, url)
     end
 
     def update_submission(url, data)
+      raise Error, "URL is not a submission of the configured Form.io project" unless submission_url?(url)
+
       request(Net::HTTP::Put, url, { data: })
+    end
+
+    def create_submission(form_url, data)
+      raise Error, "URL is not a form of the configured Form.io project" unless form_url?(form_url)
+
+      request(Net::HTTP::Post, "#{form_url.to_s.strip}/submission", { data: })
     end
 
     private
 
     def request(request_class, url, body = nil)
-      raise Error, "URL is not a submission of the configured Form.io project" unless submission_url?(url)
-
       uri = parse(url)
       http_request = request_class.new(uri)
       http_request["accept"] = "application/json"

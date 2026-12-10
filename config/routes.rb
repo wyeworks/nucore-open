@@ -505,7 +505,7 @@ Rails.application.routes.draw do
   end
 
   namespace :formio do
-    resource :submission, only: [:new, :show, :edit, :update]
+    resource :submission, only: [:new, :create, :show, :edit, :update]
   end
 
   # See config/initializers/health_check.rb for more information

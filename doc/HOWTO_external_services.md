@@ -54,14 +54,14 @@ See https://pm.tablexi.com/issues/157154#note-7 for a list of facilities at NU t
 
 ### Authenticated access to submissions
 
-Form.io forms only need the Anonymous role in "Create Own Submissions" so users can submit new order forms. To read and edit existing submissions without anonymous access, set these environment variables on the server:
+To create, read and edit submissions without anonymous access, set these environment variables on the server:
 
 - `FORMIO_API_KEY`: an API key from the Form.io project (Project Settings > API Keys)
 - `FORMIO_PROJECT_HOST`: the host of that project, e.g. `myproject.form.io`
 
-For submissions on that host, NUCore checks that the current user can view (or update, when editing) the order detail, loads the submission from Form.io using the API key, and saves edits through NUCore. The API key is never sent to the browser. Submissions on other hosts, or when these variables are not set, are still loaded directly by the browser.
+For forms on that host, NUCore checks that the current user can view (or update, when creating or editing) the order detail and talks to Form.io using the API key. New submissions are created through NUCore and linked to the order detail with the id returned by Form.io, so a submission URL sent by the browser that is not linked to the order detail is rejected. The API key is never sent to the browser. Forms on other hosts, or when these variables are not set, are still loaded and submitted directly by the browser.
 
-Once this is configured, remove "Anonymous" and "Everyone" from "Read All Submissions" and "Update All Submissions" on each form.
+Once this is configured, remove "Anonymous" and "Everyone" from the submission permissions on each form.
 
 ### Checking and upgrading form.io assets
 

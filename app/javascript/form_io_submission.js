@@ -36,15 +36,16 @@ window.handleFormioSubmission = (form, surveyUrl, surveyCompleteUrl, prefillData
 };
 
 /***
- * Saves edits through NUCore, which updates the submission in Form.io
+ * Saves the submission through NUCore, which creates or updates it in Form.io
  * using the server-side API key
  *
  * form - Formio form object
- * updateUrl - NUCore url that updates the submission in Form.io
- * errorMessage - message shown when the update fails
+ * saveUrl - NUCore url that saves the submission in Form.io
+ * saveMethod - "post" for new submissions, "put" for edits
+ * errorMessage - message shown when saving fails
 ***/
 
-window.handleFormioAuthenticatedUpdate = (form, updateUrl, errorMessage) => {
+window.handleFormioServerSubmission = (form, saveUrl, saveMethod, errorMessage) => {
   form.nosubmit = true;
 
   form.on('submit', function(submission, saved) {
@@ -53,14 +54,14 @@ window.handleFormioAuthenticatedUpdate = (form, updateUrl, errorMessage) => {
     }
 
     jQuery.ajax({
-      type: "put",
-      url: updateUrl,
+      type: saveMethod,
+      url: saveUrl,
       contentType: "application/json",
       dataType: "json",
       data: JSON.stringify({ submission: { data: submission.data } }),
       timeout: 25000
-    }).done(function(updatedSubmission) {
-      form.emit('submitDone', updatedSubmission);
+    }).done(function(savedSubmission) {
+      form.emit('submitDone', savedSubmission);
     }).fail(function() {
       form.setAlert('danger', errorMessage);
     });

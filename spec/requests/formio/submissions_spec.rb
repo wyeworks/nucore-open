@@ -65,16 +65,81 @@ RSpec.describe "formio::submissions", type: :request do
       }
     end
 
+    let(:external_service) { create(:external_service, location: form_url) }
+
     before do
+      ExternalServicePasser.create!(passer: product, external_service:, active: true)
       ExternalServiceReceiver.create!(
         receiver: order_detail,
-        external_service: create(:external_service, location: form_url),
+        external_service:,
         response_data: { show_url: submission_url, edit_url: submission_url }.to_json,
       )
 
       stub_request(:get, submission_url)
         .with(headers: { "x-token" => "secret-api-key" })
         .to_return(status: 200, body: submission.to_json, headers: { "Content-Type" => "application/json" })
+    end
+
+    describe "#new" do
+      let(:user) { order.user }
+
+      it "saves the new submission through NUcore" do
+        get(new_formio_submission_path, params: params.merge(formio_url: form_url))
+
+        expect(response).to have_http_status(:ok)
+        expect(response.body).to include("handleFormioServerSubmission")
+        expect(response.body).to include(formio_submission_path(receiver_id: order_detail.id).to_json)
+      end
+    end
+
+    describe "#create" do
+      let(:create_params) { { submission: { data: { sampleName: "New" } } } }
+      let!(:create_request) do
+        stub_request(:post, "#{form_url}/submission")
+          .with(headers: { "x-token" => "secret-api-key" }, body: { data: { sampleName: "New" } }.to_json)
+          .to_return(status: 201, body: { "_id" => "def456", "data" => { "sampleName" => "New" } }.to_json)
+      end
+
+      def create_submission
+        post(
+          formio_submission_path(receiver_id: order_detail.id),
+          params: create_params.to_json,
+          headers: { "CONTENT_TYPE" => "application/json", "ACCEPT" => "application/json" },
+        )
+      end
+
+      context "as the user who placed the order" do
+        let(:user) { order.user }
+
+        it "creates the submission in Form.io and links it to the order detail" do
+          create_submission
+
+          expect(response).to have_http_status(:created)
+          expect(create_request).to have_been_made.once
+          expect(order_detail.reload.external_service_receiver.submission_urls).to eq ["#{form_url}/submission/def456"]
+        end
+
+        context "when Form.io returns an error" do
+          before { stub_request(:post, "#{form_url}/submission").to_return(status: 500) }
+
+          it "does not link a new submission" do
+            create_submission
+
+            expect(response).to have_http_status(:bad_gateway)
+            expect(response.parsed_body).to eq("error" => I18n.t("formio.submissions.save_error"))
+            expect(order_detail.reload.external_service_receiver.submission_urls).to eq [submission_url]
+          end
+        end
+      end
+
+      context "as an unrelated user" do
+        it "does not create the submission" do
+          create_submission
+
+          expect(response).to have_http_status(:forbidden)
+          expect(create_request).not_to have_been_made
+        end
+      end
     end
 
     describe "#show" do
@@ -146,7 +211,7 @@ RSpec.describe "formio::submissions", type: :request do
 
           expect(response).to have_http_status(:ok)
           expect(response.body).to include("sampleName")
-          expect(response.body).to include("handleFormioAuthenticatedUpdate")
+          expect(response.body).to include("handleFormioServerSubmission")
         end
       end
 
@@ -193,7 +258,7 @@ RSpec.describe "formio::submissions", type: :request do
             update_submission
 
             expect(response).to have_http_status(:bad_gateway)
-            expect(response.parsed_body).to eq("error" => I18n.t("formio.submissions.update_error"))
+            expect(response.parsed_body).to eq("error" => I18n.t("formio.submissions.save_error"))
           end
         end
       end
@@ -225,6 +290,12 @@ RSpec.describe "formio::submissions", type: :request do
 
       expect(response).to have_http_status(:ok)
       expect(response.body).to include("https://nucore-live.form.io/servicerequest/submission/abc123")
+    end
+
+    it "does not allow creating submissions through NUcore" do
+      post(formio_submission_path(receiver_id: order_detail.id), params: { submission: { data: { a: 1 } } })
+
+      expect(response).to have_http_status(:not_found)
     end
 
     it "does not allow updates through NUcore" do

@@ -67,6 +67,36 @@ RSpec.describe Formio::ApiClient do
     end
   end
 
+  describe "#create_submission" do
+    let(:form_url) { "https://nucore-live.form.io/servicerequest" }
+
+    it "posts the submission data to the form with the API key" do
+      create_request = stub_request(:post, "#{form_url}/submission")
+                       .with(headers: { "x-token" => api_key }, body: { data: { name: "New" } }.to_json)
+                       .to_return(status: 201, body: { _id: "abc123", data: { name: "New" } }.to_json)
+
+      expect(client.create_submission(form_url, { name: "New" })).to eq("_id" => "abc123", "data" => { "name" => "New" })
+      expect(create_request).to have_been_made.once
+    end
+
+    it "only posts to forms of the configured project" do
+      expect { client.create_submission("https://other.form.io/servicerequest", {}) }.to raise_error(described_class::Error)
+      expect { client.create_submission(submission_url, {}) }.to raise_error(described_class::Error)
+    end
+  end
+
+  describe "#submission_url_for" do
+    let(:form_url) { "https://nucore-live.form.io/servicerequest" }
+
+    it "builds the submission url from the Form.io response" do
+      expect(client.submission_url_for(form_url, { "_id" => "abc123" })).to eq(submission_url)
+    end
+
+    it "raises an error without a valid submission id" do
+      expect { client.submission_url_for(form_url, { "_id" => "../other" }) }.to raise_error(described_class::Error)
+    end
+  end
+
   describe "#update_submission" do
     it "puts the submission data with the API key" do
       update_request = stub_request(:put, submission_url)
