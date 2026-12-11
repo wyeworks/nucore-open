@@ -52,6 +52,17 @@ Form data may include pathology sample information, machine shop project schemat
 
 See https://pm.tablexi.com/issues/157154#note-7 for a list of facilities at NU that use form.io surveys.
 
+### Authenticated access to submissions
+
+To create, read and edit submissions without anonymous access, set these environment variables on the server:
+
+- `FORMIO_API_KEY`: an API key from the Form.io project (Project Settings > API Keys)
+- `FORMIO_PROJECT_HOST`: the host of that project, e.g. `myproject.form.io`
+
+For forms on that host, NUCore checks that the current user can view (or update, when creating or editing) the order detail and talks to Form.io using the API key. New submissions are created through NUCore and linked to the order detail with the id returned by Form.io, so a submission URL sent by the browser that is not linked to the order detail is rejected. The API key is never sent to the browser. Forms on other hosts, or when these variables are not set, are still loaded and submitted directly by the browser.
+
+Once this is configured, remove "Anonymous" and "Everyone" from the submission permissions on each form.
+
 ### Checking and upgrading form.io assets
 
 From time to time we should upgrade the version of the JS and CSS assets used to support and render form.io forms.

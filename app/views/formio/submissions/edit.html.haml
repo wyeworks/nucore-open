@@ -1,11 +1,27 @@
-:javascript
-  window.onload = function() {
-    Formio
-      .createForm(document.getElementById('formio'), '#{@formio_url}')
-      .then(function(form) {
-        var surveyUrl = "#{raw @formio_url}"
-        var surveyCompleteUrl = "#{raw @redirect_url}"
-        var prefillData
-        handleFormioSubmission(form, surveyUrl, surveyCompleteUrl, prefillData)
-      })
-  };
+- if @submission
+  :javascript
+    window.onload = function() {
+      Formio
+        .createForm(document.getElementById('formio'), #{raw @form_url.to_json})
+        .then(function(form) {
+          var surveyUrl = #{raw @formio_url.to_json}
+          var surveyCompleteUrl = #{raw @redirect_url.to_json}
+          var updateUrl = #{raw formio_submission_path(formio_url: @formio_url, receiver_id: params[:receiver_id]).to_json}
+          var saveErrorMessage = #{raw t("formio.submissions.save_error").to_json}
+          form.submission = #{raw json_escape(@submission.to_json)};
+          handleFormioServerSubmission(form, updateUrl, "put", saveErrorMessage)
+          handleFormioSubmission(form, surveyUrl, surveyCompleteUrl)
+        })
+    };
+- else
+  :javascript
+    window.onload = function() {
+      Formio
+        .createForm(document.getElementById('formio'), '#{@formio_url}')
+        .then(function(form) {
+          var surveyUrl = "#{raw @formio_url}"
+          var surveyCompleteUrl = "#{raw @redirect_url}"
+          var prefillData
+          handleFormioSubmission(form, surveyUrl, surveyCompleteUrl, prefillData)
+        })
+    };

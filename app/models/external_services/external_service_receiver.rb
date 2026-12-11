@@ -9,7 +9,7 @@ class ExternalServiceReceiver < ApplicationRecord
   def show_url
     url = parsed_response_data[:show_url]
     if formio_submission?(url)
-      Rails.application.routes.url_helpers.formio_submission_path(formio_url: url)
+      Rails.application.routes.url_helpers.formio_submission_path(formio_url: url, receiver_id:)
     else
       url
     end
@@ -18,10 +18,14 @@ class ExternalServiceReceiver < ApplicationRecord
   def edit_url
     url = parsed_response_data[:edit_url]
     if formio_submission?(url)
-      Rails.application.routes.url_helpers.edit_formio_submission_path(formio_url: url)
+      Rails.application.routes.url_helpers.edit_formio_submission_path(formio_url: url, receiver_id:)
     else
       url
     end
+  end
+
+  def submission_urls
+    parsed_response_data.values_at(:show_url, :edit_url).compact.map { |url| url.to_s.strip }.uniq
   end
 
   private

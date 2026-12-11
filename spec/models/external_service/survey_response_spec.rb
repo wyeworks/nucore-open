@@ -141,4 +141,35 @@ RSpec.describe SurveyResponse do
       expect { survey_response.save! }.to(change { order_detail.reload.quantity })
     end
   end
+
+  context "with a Form.io API key" do
+    let(:linked_url) { "https://nucore-live.form.io/servicerequest/submission/abc123" }
+    let(:order_detail) { external_service_receiver.receiver }
+
+    before do
+      allow(ENV).to receive(:fetch).and_call_original
+      allow(ENV).to receive(:fetch).with("FORMIO_API_KEY", nil).and_return("secret-api-key")
+      allow(ENV).to receive(:fetch).with("FORMIO_PROJECT_HOST", nil).and_return("nucore-live.form.io")
+      external_service_receiver.update!(response_data: { show_url: linked_url, edit_url: linked_url }.to_json)
+      params[:order_detail] = { "orderDetailNote" => "note" }
+    end
+
+    it "updates the order detail for its linked submission" do
+      params[:survey_url] = params[:survey_edit_url] = linked_url
+
+      expect { survey_response.save! }.to change { order_detail.reload.note }.to("note")
+    end
+
+    it "does not link a submission of the project that is not linked to the order detail" do
+      params[:survey_url] = params[:survey_edit_url] = "https://nucore-live.form.io/servicerequest/submission/other456"
+
+      expect { survey_response.save! }.to raise_error(described_class::UnlinkedFormioSubmissionError)
+      expect(external_service_receiver.reload.submission_urls).to eq [linked_url]
+      expect(order_detail.reload.note).to be_nil
+    end
+
+    it "links URLs of other hosts" do
+      expect { survey_response.save! }.to change { external_service_receiver.reload.show_url }.to("http://survey.local/show")
+    end
+  end
 end

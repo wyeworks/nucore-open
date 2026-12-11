@@ -34,3 +34,36 @@ window.handleFormioSubmission = (form, surveyUrl, surveyCompleteUrl, prefillData
     });
   });
 };
+
+/***
+ * Saves the submission through NUCore, which creates or updates it in Form.io
+ * using the server-side API key
+ *
+ * form - Formio form object
+ * saveUrl - NUCore url that saves the submission in Form.io
+ * saveMethod - "post" for new submissions, "put" for edits
+ * errorMessage - message shown when saving fails
+***/
+
+window.handleFormioServerSubmission = (form, saveUrl, saveMethod, errorMessage) => {
+  form.nosubmit = true;
+
+  form.on('submit', function(submission, saved) {
+    if (saved) {
+      return;
+    }
+
+    jQuery.ajax({
+      type: saveMethod,
+      url: saveUrl,
+      contentType: "application/json",
+      dataType: "json",
+      data: JSON.stringify({ submission: { data: submission.data } }),
+      timeout: 25000
+    }).done(function(savedSubmission) {
+      form.emit('submitDone', savedSubmission);
+    }).fail(function() {
+      form.setAlert('danger', errorMessage);
+    });
+  });
+};
