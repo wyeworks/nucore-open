@@ -1217,6 +1217,21 @@ en:
       subject: "!app_name! Relay Data Export"
       headers:
         active: Active/Inactive
+    account_membership:
+      subject: "!app_name! Payment Source Membership Data Export"
+      headers:
+        username: Username
+        account_number: Account Number
+        account_url: URL
+        description: Description
+        type: Account Type
+        expiration: Account Expired
+        suspended: Account Suspended
+        deleted: Access Revoked
+        account_role: Account Role
+        facilities: Facilities
+        full_name: Full Name
+        email: Email
     price_list:
       subject: "!app_name! Price List Export FY%{fiscal_year}"
       headers:
