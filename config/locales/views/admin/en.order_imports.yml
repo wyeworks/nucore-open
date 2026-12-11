@@ -42,6 +42,9 @@ en:
           other: "%{count} transactions from this bulk import are in a journal. Remove them from the journal before canceling the import."
         bulk_cancel:
           submit: Cancel All Transactions
+          confirm:
+            one: "Do you really want to cancel %{count} transaction from this bulk import? This cannot be undone."
+            other: "Do you really want to cancel %{count} transactions from this bulk import? This cannot be undone."
         transactions:
           head: Transactions
           billing: Journal / !Statement!
