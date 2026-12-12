@@ -292,7 +292,7 @@ GEM
       devise (> 2.0.0)
       ruby-saml (~> 1.18)
     diff-lcs (1.6.2)
-    drb (2.2.3)
+    drb (2.3.0)
     dumb_delegator (1.1.0)
     erb (6.0.7)
     erubi (1.13.1)
