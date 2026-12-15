@@ -8,7 +8,7 @@ module Reports
       {
         username: ->(account_user) { account_user.user.username },
         account_number: ->(account_user) { account_user.account.account_number },
-        account_url: ->(account_user) { account_path(account_user.account) },
+        account_url: ->(account_user) { account_url(account_user.account) },
         description: ->(account_user) { account_user.account.description },
         type: ->(account_user) { account_user.account.type_string },
         expiration: ->(account_user) { formatted_date(account_user.account.expires_at) },
@@ -45,11 +45,11 @@ module Reports
       date.present? ? human_date(date) : ""
     end
 
-    def account_path(account)
+    def account_url(account)
       facility = account.global? ? Facility.cross_facility : account.facilities.first
       return if facility.nil?
 
-      Rails.application.routes.url_helpers.facility_account_path(facility, account)
+      Rails.application.routes.url_helpers.facility_account_url(facility, account)
     end
   end
 end

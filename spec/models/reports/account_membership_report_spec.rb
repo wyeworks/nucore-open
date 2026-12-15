@@ -50,7 +50,7 @@ RSpec.describe Reports::AccountMembershipReport do
       row = row_for(owner, account)
 
       expect(row.to_h).to include(
-        header(:account_url) => url_helpers.facility_account_path(Facility.cross_facility, account),
+        header(:account_url) => url_helpers.facility_account_url(Facility.cross_facility, account),
         header(:description) => account.description,
         header(:type) => account.type_string,
         header(:expiration) => account.expires_at.strftime("%B %e, %Y"),
@@ -86,7 +86,7 @@ RSpec.describe Reports::AccountMembershipReport do
     let(:account) { create(:purchase_order_account, :with_account_owner, owner:, facility:) }
 
     it "links to the account under its facility" do
-      expect(row_for(owner, account)[header(:account_url)]).to eq(url_helpers.facility_account_path(facility, account))
+      expect(row_for(owner, account)[header(:account_url)]).to eq(url_helpers.facility_account_url(facility, account))
     end
 
     it "lists every facility" do
