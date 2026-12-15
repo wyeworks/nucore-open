@@ -33,7 +33,7 @@ module AccountsHelper
 
   def payment_source_link_or_text(account)
     if current_ability.can?(:edit, account)
-      link_to account, facility_account_path(current_facility, account)
+      link_to account, facility_account_default_path(current_facility, account)
     else
       account.to_s
     end
@@ -42,9 +42,17 @@ module AccountsHelper
   def split_account_link_or_text(account)
     acct_desc = account.to_s(with_facility: false)
     if current_ability.can?(:edit, account)
-      link_to acct_desc, facility_account_path(current_facility, account)
+      link_to acct_desc, facility_account_default_path(current_facility, account)
     else
       acct_desc
+    end
+  end
+
+  def facility_account_default_path(facility, account)
+    if SettingsHelper.feature_on?("accounts.default_to_members_tab") && current_ability.can?(:members, account)
+      facility_account_members_path(facility, account)
+    else
+      facility_account_path(facility, account)
     end
   end
 

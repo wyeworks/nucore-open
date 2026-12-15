@@ -25,7 +25,7 @@
           - title = text("already_has_access") if already_has_access
           %tr
             %td= f.check_box "account_user_ids[]", { class: "toggle", id: "accountId#{account_user.account_id}", disabled: already_has_access, title: title }, account_user.id
-            %td= link_to account_user.account, facility_account_path(current_facility, account_user.account)
+            %td= link_to account_user.account, facility_account_default_path(current_facility, account_user.account)
             %td= account_user.user_role
             %td= account_user.account.per_facility? ? account_user.account.facilities.join(", ") : content_tag(:i, t("shared.all"))
 

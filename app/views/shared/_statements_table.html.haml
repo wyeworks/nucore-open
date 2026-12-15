@@ -60,7 +60,7 @@
             - s.account.notify_users.each do |user|
               = mail_to user.email, user.full_name
           - unless @account
-            %td= link_to s.account, facility_account_path(current_facility, s.account)
+            %td= link_to s.account, facility_account_default_path(current_facility, s.account)
           - if current_facility&.cross_facility?
             %td= s.facility.name
           - if view_hook_exists?("statement_table_column_data")

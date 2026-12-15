@@ -42,7 +42,7 @@
             - membership = @current_memberships[account.id]
             %tr
               %td= f.check_box "account_ids[]", { class: "toggle", id: "accountId#{account.id}", disabled: membership.present?, title: (text("already_member") if membership) }, account.id, nil
-              %td= link_to account, facility_account_path(current_facility, account)
+              %td= link_to account, facility_account_default_path(current_facility, account)
               %td= account.type_string
               %td= account.owner_user
               %td{ class: account.expired? ? "expired" : "" }= account_expiration(account.expires_at)
