@@ -30,12 +30,12 @@
     - if reconciled_count > 0 || journaled_count > 0
       .alert.alert-warning#bulk-cancel-blocked
         = reconciled_count > 0 ? text("reconciled_warning", count: reconciled_count) : text("journaled_warning", count: journaled_count)
-    - elsif @bulk_canceler.cancelable_order_details.exists?
+    - elsif (cancelable_count = @bulk_canceler.cancelable_order_details.count) > 0
       .table-actions.text-right
         = button_to text("bulk_cancel.submit"),
           bulk_cancel_facility_order_import_path(current_facility, @order_import),
           class: ["btn", "btn-danger"],
-          data: { disable_with: t("shared.loading") }
+          data: { confirm: text("bulk_cancel.confirm", count: cancelable_count), disable_with: t("shared.loading") }
   %table.table.table-striped.table-hover#order-import-transactions
     %thead
       %tr
