@@ -1225,7 +1225,7 @@ en:
         account_url: URL
         description: Description
         type: Account Type
-        expiration: Account Expired
+        expiration: Account Expiration
         suspended: Account Suspended
         deleted: Access Revoked
         account_role: Account Role
