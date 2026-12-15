@@ -16,7 +16,7 @@ RSpec.describe AccountsHelper do
         .and_return(allowed?)
     end
 
-    context "when allowed to edit the account" do
+    context "when allowed to edit the account and the members flag is off", feature_setting: { "accounts.default_to_members_tab" => false } do
       let(:allowed?) { true }
       let(:expected_path) do
         facility_account_path(current_facility, account)
