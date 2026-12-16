@@ -14,7 +14,10 @@ module ReportsHelper
   end
 
   def admin_report_name(report)
-    I18n.t("views.reports.admin_reports.reports.#{report.key}", default: report.key.titleize)
+    key = "views.reports.admin_reports.reports.#{report.key}"
+    return report.key.titleize unless I18n.exists?(key)
+
+    text(key, scope: nil)
   end
 
   def to_hours(minutes, precision = 2)
