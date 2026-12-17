@@ -45,6 +45,12 @@ RSpec.describe "Creating a journal" do
   end
 
   describe "creating a journal", :js do
+    let(:reviewed_fulfilled_at) { nil }
+
+    before do
+      reviewed_order_detail.update!(fulfilled_at: reviewed_fulfilled_at) if reviewed_fulfilled_at
+    end
+
     context "with no journal creation reminder" do
       before do
         visit new_facility_journal_path(facility)
@@ -74,11 +80,7 @@ RSpec.describe "Creating a journal" do
       end
 
       context "with an order detail more than 90 days old" do
-        before do
-          reviewed_order_detail.fulfilled_at = 95.days.ago
-          reviewed_order_detail.save
-          visit new_facility_journal_path(facility)
-        end
+        let(:reviewed_fulfilled_at) { 95.days.ago }
 
         it "has a 90 day pop up when 'Select All' is clicked" do
           click_on "Select All"
@@ -136,11 +138,7 @@ RSpec.describe "Creating a journal" do
       end
 
       context "with an order detail more than 90 days old" do
-        before do
-          reviewed_order_detail.fulfilled_at = 95.days.ago
-          reviewed_order_detail.save
-          visit new_facility_journal_path(facility)
-        end
+        let(:reviewed_fulfilled_at) { 95.days.ago }
 
         it "has a 90 day and journal creation reminder pop up" do
           check "order_detail_ids_"
