@@ -89,4 +89,35 @@ RSpec.describe "User access list" do
       end
     end
   end
+
+  describe "as a user with all granular permissions", feature_setting: { granular_permissions: true } do
+    let(:facility) { create(:setup_facility) }
+    let(:staff) { create(:user) }
+    let(:user) { create(:user) }
+
+    before do
+      create(
+        :facility_user_permission,
+        user: staff,
+        facility:,
+        **FacilityUserPermission.all_permissions.index_with(true),
+      )
+      login_as staff
+    end
+
+    {
+      "Details" => :facility_user_path,
+      "Reservations" => :facility_user_reservations_path,
+      "Payment Sources" => :facility_user_accounts_path,
+      "Docs" => :facility_user_user_file_uploads_path,
+    }.each do |tab_name, path_helper|
+      it "shows the Access List tab on the #{tab_name} tab" do
+        visit public_send(path_helper, facility, user)
+
+        within(".nav-tabs") do
+          expect(page).to have_link("Access List", href: facility_user_access_list_path(facility, user))
+        end
+      end
+    end
+  end
 end

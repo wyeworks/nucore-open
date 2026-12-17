@@ -193,6 +193,7 @@ class FacilityUserPermissionAbility
   def grant_user_management
     can :manage_users, facility
     can :manage, User if controller.is_a?(FacilityUsersController)
+    can :access_list, User
 
     return unless controller.is_a?(UsersController)
 
