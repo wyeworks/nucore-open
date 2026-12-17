@@ -10,7 +10,7 @@ class MergedCrossCoreOrderPurchaser
   def purchase!
     return unless order.order_details.one? && order.cross_core_project.present?
 
-    raise NUCore::PurchaseException, order_detail_errors.to_sentence unless order.validate_order!
+    raise NUCore::PurchaseException, validation_error unless order.validate_order!
 
     order_purchaser.purchase_cross_core!
 
@@ -19,8 +19,11 @@ class MergedCrossCoreOrderPurchaser
 
   private
 
-  def order_detail_errors
-    order.order_details.filter_map(&:validate_for_purchase).uniq
+  def validation_error
+    order_detail_errors = order.order_details.filter_map(&:validate_for_purchase).uniq
+    return order_detail_errors.to_sentence if order_detail_errors.any?
+
+    I18n.t("services.merged_cross_core_order_purchaser.invalid_payment_source")
   end
 
   def order_purchaser

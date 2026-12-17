@@ -38,4 +38,13 @@ RSpec.describe MergedCrossCoreOrderPurchaser do
         .to raise_error(NUCore::PurchaseException, "No assigned price groups allow purchase of this product")
     end
   end
+
+  context "when the user can no longer use the payment source" do
+    before { AccountUser.where(account: order.account, user: order.user).update_all(deleted_at: Time.current) }
+
+    it "raises with a payment source error" do
+      expect { purchaser.purchase! }
+        .to raise_error(NUCore::PurchaseException, "The payment source cannot be used for this order.")
+    end
+  end
 end
