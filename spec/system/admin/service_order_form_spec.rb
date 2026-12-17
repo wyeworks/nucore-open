@@ -38,4 +38,21 @@ RSpec.describe "product survey page" do
       expect(page).to have_css("form#new_stored_file")
     end
   end
+
+  describe "Order Forms tab" do
+    let(:order_forms_path) { product_survey_path(facility, service.parameterize, service.url_name) }
+
+    it "is shown to users with read access" do
+      visit manage_facility_service_path(facility, service)
+
+      expect(page).to have_link(href: order_forms_path)
+    end
+
+    it "is hidden from facility staff" do
+      login_as create(:user, :staff, facility:)
+      visit manage_facility_service_path(facility, service)
+
+      expect(page).not_to have_link(href: order_forms_path)
+    end
+  end
 end

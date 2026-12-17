@@ -19,6 +19,9 @@
     %td
     %td= admin_reservation.class.model_name.human
     %td
-      = link_to admin_reservation, edit_facility_instrument_offline_reservation_path(current_facility, @product, admin_reservation)
+      - if can?(:edit, admin_reservation)
+        = link_to admin_reservation, edit_facility_instrument_offline_reservation_path(current_facility, @product, admin_reservation)
+      - else
+        = admin_reservation
     %td= reservation_category_label(admin_reservation)
     %td= admin_reservation.admin_note

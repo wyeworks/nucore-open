@@ -103,4 +103,19 @@ RSpec.describe "Projects search" do
       expect(page).to have_content(inactive_project.name)
     end
   end
+
+  context "when the user cannot see project details" do
+    let(:read_access_user) { create(:user) }
+
+    before do
+      create(:facility_user_permission, user: read_access_user, facility:)
+      login_as read_access_user
+      visit facility_projects_path(facility)
+    end
+
+    it "shows the project name without a link" do
+      expect(page).to have_content(active_project.name)
+      expect(page).not_to have_link(active_project.name)
+    end
+  end
 end

@@ -85,4 +85,22 @@ RSpec.describe "Creating a service" do
       expect(service.external_services.length).to eq(1)
     end
   end
+
+  describe "link to add a recharge account" do
+    let(:logged_in_user) { create(:user) }
+
+    it "is shown to users who can manage recharge accounts" do
+      create(:facility_user_permission, user: logged_in_user, facility:, product_creation: true, assign_permissions: true)
+      visit new_facility_service_path(facility)
+
+      expect(page).to have_link(href: facility_facility_accounts_path(facility))
+    end
+
+    it "is hidden from users who cannot manage recharge accounts" do
+      create(:facility_user_permission, user: logged_in_user, facility:, product_creation: true)
+      visit new_facility_service_path(facility)
+
+      expect(page).not_to have_link(href: facility_facility_accounts_path(facility))
+    end
+  end
 end

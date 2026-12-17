@@ -42,7 +42,7 @@
               %td
                 = format_usa_datetime(od.ordered_at)
               %td
-                - if res.admin_editable?
+                - if res.admin_editable? && can?(:edit, res)
                   = link_to res, edit_facility_order_order_detail_reservation_path(current_facility, order, od, res)
                 - else
                   = link_to res, facility_order_order_detail_reservation_path(current_facility, order, od, res)
