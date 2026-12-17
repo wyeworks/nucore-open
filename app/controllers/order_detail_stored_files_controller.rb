@@ -41,11 +41,12 @@ class OrderDetailStoredFilesController < ApplicationController
     @file.product = @order_detail.product
     @file.created_by = session_user.id ## this is correct, session_user instead of acting_user
 
-    if @file.save
+    merge_into_order = @order.merge_order
+
+    if save_order_file(merge_into_order)
       flash[:notice] = text("upload_order_file.success")
 
-      if @order_detail.order.to_be_merged?
-        @order_detail.save! # trigger the merge-order callbacks on OrderDetail
+      if merge_into_order
         redirect_to_facility_order(consider_merge_order: true)
       else
         redirect_to(order_path(@order))
@@ -54,6 +55,10 @@ class OrderDetailStoredFilesController < ApplicationController
       flash.now[:error] = text("upload_order_file.error")
       render :order_file
     end
+  rescue NUCore::PurchaseException => e
+    flash.now[:error] = I18n.t("orders.purchase.error", message: e.message)
+    @file = @order_detail.reload.stored_files.new(file_type: "template_result")
+    render :order_file
   end
 
   # GET /orders/:order_id/order_details/:order_detail_id/remove_order_file
@@ -76,6 +81,19 @@ class OrderDetailStoredFilesController < ApplicationController
   def init_order_detail
     @order = Order.find(params[:order_id])
     @order_detail = @order.order_details.find(params[:order_detail_id])
+  end
+
+  def save_order_file(merge_into_order)
+    StoredFile.transaction do
+      next false unless @file.save
+
+      if merge_into_order
+        @order_detail.save!
+        MergedCrossCoreOrderPurchaser.new(merge_into_order).purchase!
+      end
+
+      true
+    end
   end
 
   def ability_resource
