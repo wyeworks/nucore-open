@@ -81,4 +81,35 @@ RSpec.describe "Managing Instrument Offline Reservations" do
       expect(instrument.reload).to be_online
     end
   end
+
+  describe "offline reservation link on the schedule" do
+    let!(:offline_reservation) { create(:offline_reservation, product: instrument) }
+    let(:edit_path) { edit_facility_instrument_offline_reservation_path(facility, instrument, offline_reservation) }
+    let(:granular_user) { create(:user) }
+
+    it "links to the edit page for users with instrument management" do
+      create(:facility_user_permission, user: granular_user, facility:, instrument_management: true)
+      login_as granular_user
+      visit facility_instrument_schedule_path(facility, instrument)
+
+      expect(page).to have_link(href: edit_path)
+    end
+
+    it "shows the reservation without a link to users who cannot edit it" do
+      create(:facility_user_permission, user: granular_user, facility:)
+      login_as granular_user
+      visit facility_instrument_schedule_path(facility, instrument)
+
+      expect(page).to have_content(offline_reservation.to_s)
+      expect(page).not_to have_link(href: edit_path)
+    end
+
+    it "shows the reservation without a link to facility staff" do
+      login_as create(:user, :staff, facility:)
+      visit facility_instrument_schedule_path(facility, instrument)
+
+      expect(page).to have_content(offline_reservation.to_s)
+      expect(page).not_to have_link(href: edit_path)
+    end
+  end
 end
