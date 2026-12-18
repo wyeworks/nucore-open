@@ -16,7 +16,7 @@ RSpec.describe Reports::FacilityStaffRolesReport do
     create(:user, :staff, facility: facility_a).user_roles.destroy_all
   end
 
-  it "has a header and one line per facility role, excluding global and removed roles" do
+  it "has a header and one line per facility staff member, excluding global and removed roles" do
     expect(report.to_csv.split("\n").length).to eq(4)
   end
 
@@ -28,13 +28,15 @@ RSpec.describe Reports::FacilityStaffRolesReport do
       "Username" => [senior_staff.username, staff.username, director.username],
       "Email Address" => [senior_staff.email, staff.email, director.email],
       "Facility Role" => [UserRole::FACILITY_SENIOR_STAFF, UserRole::FACILITY_STAFF, UserRole::FACILITY_DIRECTOR],
+      "Granular Permissions" => ["", "", ""],
     )
   end
 
-  it "lists a user once per facility role" do
+  it "lists a user once per facility where they have a role" do
     UserRole.create!(user: staff, facility: facility_b, role: UserRole::FACILITY_BILLING_ADMINISTRATOR)
 
     expect(report).to have_column_values(
+      "Facility Name" => ["A Facility", "A Facility", "B Facility", "B Facility"],
       "Username" => [senior_staff.username, staff.username, director.username, staff.username],
       "Facility Role" => [
         UserRole::FACILITY_SENIOR_STAFF,
@@ -43,6 +45,43 @@ RSpec.describe Reports::FacilityStaffRolesReport do
         UserRole::FACILITY_BILLING_ADMINISTRATOR,
       ],
     )
+  end
+
+  it "joins the roles a user has in the same facility" do
+    UserRole.create!(user: staff, facility: facility_a, role: UserRole::FACILITY_BILLING_ADMINISTRATOR)
+
+    expect(report).to have_column_values(
+      "Username" => [senior_staff.username, staff.username, director.username],
+      "Facility Role" => [
+        UserRole::FACILITY_SENIOR_STAFF,
+        "#{UserRole::FACILITY_BILLING_ADMINISTRATOR}, #{UserRole::FACILITY_STAFF}",
+        UserRole::FACILITY_DIRECTOR,
+      ],
+    )
+  end
+
+  context "with granular permissions" do
+    let!(:granular_user) { create(:user, first_name: "Gale", last_name: "Granular") }
+
+    before do
+      create(:facility_user_permission, user: granular_user, facility: facility_a, product_pricing: true)
+      create(:facility_user_permission, user: director, facility: facility_b, reporting: true)
+    end
+
+    it "includes users with only granular permissions and lists the active permissions" do
+      expect(report).to have_column_values(
+        "Facility Name" => ["A Facility", "A Facility", "A Facility", "B Facility"],
+        "Username" => [granular_user.username, senior_staff.username, staff.username, director.username],
+        "Facility Role" => ["", UserRole::FACILITY_SENIOR_STAFF, UserRole::FACILITY_STAFF, UserRole::FACILITY_DIRECTOR],
+        "Granular Permissions" => ["Read Access, Product Pricing", "", "", "Read Access, Reporting"],
+      )
+    end
+
+    it "excludes permission records without active permissions" do
+      create(:facility_user_permission, user: create(:user), facility: facility_b, read_access: false)
+
+      expect(report.to_csv.split("\n").length).to eq(5)
+    end
   end
 
   it "has the email attributes" do

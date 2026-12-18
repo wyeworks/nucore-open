@@ -1237,6 +1237,7 @@ en:
         username: Username
         email: Email Address
         role: "!Facility! Role"
+        permissions: Granular Permissions
 
   users:
     new_user:
