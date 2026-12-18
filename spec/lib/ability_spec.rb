@@ -965,6 +965,20 @@ RSpec.describe Ability do
                             unexpire orders accounts], User)
       end
 
+      [
+        UserAccountsController,
+        FacilityUserReservationsController,
+        UserFileUploadsController,
+        UserResearchSafetyCertificationsController,
+      ].each do |controller_class|
+        context "when accessing #{controller_class}" do
+          let(:stub_controller) { controller_class.new }
+
+          it { is_expected.to be_allowed_to(:access_list, User) }
+          it { is_expected.not_to be_allowed_to(:access_list_approvals, User) }
+        end
+      end
+
       it { is_expected.not_to be_allowed_to(:manage, FacilityUserPermission) }
       it { is_expected.not_to be_allowed_to(:edit, facility) }
       it { is_expected.not_to be_allowed_to(:act_as, facility) }
