@@ -75,12 +75,7 @@ class OrderDetailsController < ApplicationController
 
   def add_missing_form
     if @order_detail.missing_form?
-      @order_detail.skip_missing_form = true
-      if @order_detail.save
-        flash[:notice] = text("add_missing_file.success")
-      else
-        flash[:error] = text("add_missing_file.saving_error")
-      end
+      skip_missing_form
     else
       flash[:error] = text("add_missing_file.file_not_missing")
     end
@@ -89,6 +84,25 @@ class OrderDetailsController < ApplicationController
   end
 
   private
+
+  def skip_missing_form
+    merge_into_order = @order.merge_order
+    @order_detail.skip_missing_form = true
+
+    saved = OrderDetail.transaction do
+      @order_detail.save.tap do |success|
+        MergedCrossCoreOrderPurchaser.new(merge_into_order).purchase! if success && merge_into_order
+      end
+    end
+
+    if saved
+      flash[:notice] = text("add_missing_file.success")
+    else
+      flash[:error] = text("add_missing_file.saving_error")
+    end
+  rescue NUCore::PurchaseException => e
+    flash[:error] = I18n.t("orders.purchase.error", message: e.message)
+  end
 
   def prevent_edit_based_on_state
     return if order_editable?

@@ -26,6 +26,8 @@ RSpec.describe "Adding to an existing order for cross core", :js do
     let(:fulfilled_at_string) { I18n.l(1.day.ago.to_date, format: :usa) }
 
     before do
+      create(:service_price_policy, product: cross_core_product_facility2, price_group: external_price_group)
+
       visit facility_order_path(facility, order)
 
       select_from_chosen facility2.name, from: "add_to_order_form[facility_id]", scroll_to: :center
@@ -65,6 +67,9 @@ RSpec.describe "Adding to an existing order for cross core", :js do
 
         expect(project).to be_present
         expect(project.orders.count).to be(2)
+
+        expect(project.orders.last).to be_purchased
+        expect(facility2.orders).to include(project.orders.last)
 
         order_detail = project.orders.last.order_details.first
         expect(order_detail).to be_complete

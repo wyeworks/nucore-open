@@ -107,4 +107,63 @@ RSpec.describe AddToOrderForm do
       end
     end
   end
+
+  describe "adding a product from another facility" do
+    let(:facility2) { create(:setup_facility) }
+    let(:cross_core_product) { create(:setup_item, facility: facility2, user_notes_field_mode:) }
+    let(:user_notes_field_mode) { "optional" }
+    let(:note) { nil }
+    let(:account) { create(:nufs_account, :with_account_owner, owner: order.user) }
+    let(:cross_core_order) { order.reload.cross_core_project.orders.find_by(facility: facility2) }
+
+    before do
+      create(:account_price_group_member, account:, price_group: facility2.price_groups.last)
+
+      form.assign_attributes(
+        facility_id: facility2.id,
+        product_id: cross_core_product.id,
+        account_id: account.id,
+        created_by: create(:user, :administrator),
+        note:,
+      )
+    end
+
+    it "purchases the cross-core order" do
+      expect(form.save).to be(true)
+      expect(cross_core_order).to be_purchased
+      expect(facility2.orders).to include(cross_core_order)
+    end
+
+    context "when the product requires a note" do
+      let(:user_notes_field_mode) { "required" }
+
+      it "reports the error and does not add anything" do
+        expect { expect(form.save).to be(false) }
+          .not_to(change { [Order.count, OrderDetail.count, Project.count] })
+
+        expect(form.error_message).to eq("Some products require a note")
+        expect(order.cross_core_project).to be_nil
+        expect(order.reload.cross_core_project).to be_nil
+      end
+
+      context "and a note is given" do
+        let(:note) { "A note" }
+
+        it "purchases the cross-core order" do
+          expect(form.save).to be(true)
+          expect(cross_core_order).to be_purchased
+        end
+      end
+    end
+
+    context "when the order cannot be validated" do
+      before { allow_any_instance_of(Order).to receive(:cart_valid?).and_return(false) }
+
+      it "reports a generic error" do
+        expect(form.save).to be(false)
+        expect(form.error_message).to eq("An error was encountered while adding the product #{cross_core_product.name}.")
+        expect(order.reload.cross_core_project).to be_nil
+      end
+    end
+  end
 end
