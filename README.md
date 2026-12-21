@@ -144,7 +144,7 @@ _Known issue: if you run `db:setup` or all three in one rake command, the next t
     ```
 
     In your gemfile, uncomment:
-    `gem "azure-storage-blob", "~> 2.0", require: false`
+    `gem "azure-blob", "~> 0.10", require: false`
 
     Environment files need to be updated as well (`development.rb`, `production.rb`):
     `config.active_storage.service = :azure`
@@ -153,7 +153,7 @@ _Known issue: if you run `db:setup` or all three in one rake command, the next t
 
     ```
     azure:
-      service: AzureStorage
+      service: AzureBlob
       storage_account_name: <%= Rails.application.secrets.dig(:active_storage, :azure, :storage_account_name) %>
       storage_access_key: <%= Rails.application.secrets.dig(:active_storage, :azure, :storage_access_key) %>
       container: <%= Rails.application.secrets.dig(:active_storage, :azure, :container) %>
