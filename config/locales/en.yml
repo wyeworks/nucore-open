@@ -1232,6 +1232,19 @@ en:
         facilities: Facilities
         full_name: Full Name
         email: Email
+    subsidy_price_group_membership:
+      subject: "!app_name! Subsidy Price Group Membership Export"
+      global: Global
+      headers:
+        price_group: Price Group
+        facility: "!Facility!"
+        member_type: Member Type
+        full_name: Full Name
+        username: "!activerecord.attributes.user.username!"
+        email: Email
+        account_number: "!activerecord.attributes.account.account_number!"
+        account_description: "!activerecord.models.account.one! Description"
+        account_owner: "!activerecord.models.account.one! Owner"
     price_list:
       subject: "!app_name! Price List Export FY%{fiscal_year}"
       headers:
