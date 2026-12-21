@@ -8,7 +8,7 @@ class MergedCrossCoreOrderPurchaser
   end
 
   def purchase!
-    return unless order.order_details.one? && order.cross_core_project.present?
+    return if order.purchased? || order.cross_core_project.blank?
 
     raise NUCore::PurchaseException, validation_error unless order.validate_order!
 

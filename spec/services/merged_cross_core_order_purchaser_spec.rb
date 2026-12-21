@@ -14,6 +14,26 @@ RSpec.describe MergedCrossCoreOrderPurchaser do
     expect { purchaser.purchase! }.to change { order.reload.state }.from("new").to("purchased")
   end
 
+  context "when the order has more than one line" do
+    before { order.add(create(:setup_item, facility: product.facility)) }
+
+    it "purchases the order" do
+      expect { purchaser.purchase! }.to change { order.reload.state }.from("new").to("purchased")
+    end
+  end
+
+  context "when the order is already purchased" do
+    let(:order) { create(:purchased_order, product:, cross_core_project:) }
+
+    before { order.add(create(:setup_item, facility: product.facility)) }
+
+    it "does nothing" do
+      expect(OrderPurchaser).not_to receive(:new)
+
+      purchaser.purchase!
+    end
+  end
+
   context "when the order is not cross-core" do
     let(:cross_core_project) { nil }
 

@@ -92,6 +92,31 @@ RSpec.describe "Cross-core orders that need more information before being purcha
     end
   end
 
+  describe "a bundle of an item and a service with an order form" do
+    let(:service) { create(:setup_service, :with_order_form, facility: facility2) }
+    let(:bundle) { create(:bundle, facility: facility2, bundle_products: [create(:setup_item, facility: facility2), service]) }
+
+    before do
+      create(:service_price_policy, product: service, price_group: facility2.price_groups.last)
+      add_to_order(bundle)
+      follow_redirect!
+    end
+
+    def complete_order_detail
+      file = Rack::Test::UploadedFile.new(Rails.root.join("spec", "files", "template1.txt"))
+      post order_order_detail_upload_order_file_path(merge_order, order_detail, original_order_id: original_order.id),
+           params: { stored_file: { file: } }
+    end
+
+    include_examples "purchases the cross-core order"
+
+    it "keeps both lines on the purchased order" do
+      complete_order_detail
+
+      expect(cross_core_order.reload.order_details.count).to eq(2)
+    end
+  end
+
   describe "a service with an online order form" do
     let(:service) { create(:setup_service, :with_survey, facility: facility2, user_notes_field_mode:) }
 
