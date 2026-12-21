@@ -6,7 +6,7 @@ RSpec.describe Reports::AccountMembershipReport do
   subject(:report) { described_class.new }
 
   def header(key)
-    I18n.t("reports.account_membership.headers.#{key}")
+    report.column_headers[report.default_report_hash.keys.index(key)]
   end
 
   def url_helpers
@@ -23,6 +23,11 @@ RSpec.describe Reports::AccountMembershipReport do
 
   it "names the file" do
     expect(report.filename).to eq("account_member_data.csv")
+  end
+
+  it "labels the account columns like the account model does" do
+    expect(header(:account_number)).to eq(Account.human_attribute_name(:account_number))
+    expect(header(:type)).to eq("#{Account.model_name.human} Type")
   end
 
   context "with no account users" do
