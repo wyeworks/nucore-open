@@ -155,6 +155,7 @@ feature:
     account_reference_field: false
     account_tabs: false
     bulk_add_business_administrator: false
+    default_to_members_tab: false
     edit_accounts: true
     expense_accounts: true
     facility_payment_urls: false

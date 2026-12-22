@@ -12,7 +12,7 @@ RSpec.describe "Managing accounts" do
     # the different components as well as any prerequisites.
   end
 
-  describe "editing" do
+  describe "editing", feature_setting: { "accounts.default_to_members_tab" => false } do
     let(:account_factory) { Account.config.account_types.first.demodulize.underscore }
     let!(:account) { create(account_factory, :with_account_owner, owner:) }
 
@@ -40,7 +40,7 @@ RSpec.describe "Managing accounts" do
         click_on "Edit"
       end
 
-      context "when feature flag is enabled", feature_setting: { "accounts.purchase_order_monetary_cap" => true } do
+      context "when feature flag is enabled", feature_setting: { "accounts.purchase_order_monetary_cap" => true, "accounts.default_to_members_tab" => false } do
         it "shows the monetary cap field", :aggregate_failures do
           expect(page).to have_field("purchase_order_account_monetary_cap")
           expect(page).to have_content("Optional monetary cap for this purchase order account")
@@ -56,7 +56,7 @@ RSpec.describe "Managing accounts" do
         end
       end
 
-      context "when feature flag is disabled", feature_setting: { "accounts.purchase_order_monetary_cap" => false } do
+      context "when feature flag is disabled", feature_setting: { "accounts.purchase_order_monetary_cap" => false, "accounts.default_to_members_tab" => false } do
         it "does not show the monetary cap field" do
           expect(page).not_to have_field("purchase_order_account_monetary_cap")
           expect(page).not_to have_content("Optional monetary cap for this purchase order account")
@@ -92,7 +92,7 @@ RSpec.describe "Managing accounts" do
     end
   end
 
-  describe "editing credit cards" do
+  describe "editing credit cards", feature_setting: { "accounts.default_to_members_tab" => false } do
     let!(:account) { create(:credit_card_account, :with_account_owner, owner:, facility:) }
 
     it "can edit a credit_cards expiration date", :aggregate_failures do

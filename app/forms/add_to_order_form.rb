@@ -42,6 +42,10 @@ class AddToOrderForm
   rescue ActiveRecord::RecordInvalid => e
     @error_message = e.record.errors.full_messages.to_sentence
     false
+  rescue NUCore::PurchaseException => e
+    original_order.reload
+    @error_message = e.message.presence || text("error", product: product.name)
+    false
   rescue => e
     Rails.logger.error "#{e.message}\n#{e.backtrace.join("\n")}"
     @error_message = text("error", product: product.name)
@@ -185,6 +189,8 @@ class AddToOrderForm
 
         order_purchaser = OrderPurchaser.new(order: product_order, acting_as: original_order.user, order_in_past: nil, params: ActionController::Parameters.new(params), user: created_by)
         order_purchaser.purchase_cross_core!
+
+        raise NUCore::PurchaseException, order_purchaser.errors.to_sentence unless order_purchaser.success?
       end
     end
   end

@@ -13,6 +13,7 @@ class SurveyResponse
   def save!
     od = OrderDetail.find params[:receiver_id]
     external_service = ExternalService.find params[:external_service_id]
+    merge_into_order = od.order.merge_order
 
     ExternalServiceReceiver.transaction do
       receiver = ExternalServiceReceiver.find_or_initialize_by(receiver_id: od.id, external_service_id: external_service.id)
@@ -27,6 +28,7 @@ class SurveyResponse
       od.assign_attributes(sanitized_order_detail_params) if params[:order_detail].present?
       receiver.save!
       od.save!
+      MergedCrossCoreOrderPurchaser.new(merge_into_order).purchase! if merge_into_order
       receiver
     end
   end

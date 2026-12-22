@@ -2,6 +2,7 @@
 
 module SamlAuthentication
   class SessionsController < Devise::SamlSessionsController
+    skip_before_action :store_info_for_sp_initiated_logout, only: :destroy
     before_action :store_logging_out_username, only: :destroy
     after_action :store_winning_strategy, only: :create
 

@@ -54,13 +54,17 @@ RSpec.describe "Problem Notifications", :js do
       expect(page).to have_css(".alert-error")
       expect(page).not_to have_content("Successfully sent")
     end
+  end
+
+  describe "bulk notification with multiple problem orders" do
+    let(:another_order) { create(:purchased_order, product: item) }
+
+    before do
+      another_order.order_details.first.update!(price_policy: nil, state: "complete", problem: true)
+      visit show_problems_facility_orders_path(facility)
+    end
 
     it "allows selecting multiple orders and groups" do
-      another_order = create(:purchased_order, product: item)
-      another_order.order_details.first.update!(price_policy: nil, state: "complete", problem: true)
-
-      visit show_problems_facility_orders_path(facility)
-
       all("input[name='order_detail_ids[]']").each(&:check)
       check "Resolvable users"
       check "Non-resolvable users"

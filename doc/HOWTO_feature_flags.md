@@ -42,6 +42,7 @@ Grouped under `feature.accounts`.
 * `account_reference_field`: Enable account `reference` field.
 * `account_tabs`: Display Accounts in two tabs: active and expired. Include some extra filters.
 * `bulk_add_business_administrator`: Allow global administrators to add a user as Business Administrator to multiple payment sources at once, from the user's Payment Sources tab in the cross-facility context.
+* `default_to_members_tab`: Link payment sources to their Members tab instead of Details. Users who cannot view Members still go to Details.
 * `edit_accounts`: Allow to edit accounts.
 * `expense_accounts`: Allow to set `revenue_account` on Facility Account. Else take it from `Settings.account.revenue_account_default`.
 * `facility_payment_urls` Store a payment url for each facility (can be used on statement PDFs to direct users to pay via CC)

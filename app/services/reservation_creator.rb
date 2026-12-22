@@ -36,7 +36,7 @@ class ReservationCreator
         # to do this here for merged reservations.
         backdate_reservation_if_necessary(session_user)
 
-        purchase_original_cross_core_order
+        MergedCrossCoreOrderPurchaser.new(Order.find(@order.merge_with_order_id)).purchase!
 
         @success = :merged_order
       elsif @order.order_details.where(parent_order_detail_id: nil).one?
@@ -142,21 +142,6 @@ class ReservationCreator
 
   def status_q
     ActiveSupport::StringInquirer.new(@success.to_s)
-  end
-
-  def purchase_original_cross_core_order
-    original_order = Order.find(@order.merge_with_order_id)
-
-    return unless original_order.order_details.one? && original_order.cross_core_project.present?
-
-    order_purchaser = OrderPurchaser.new(
-      order: original_order,
-      acting_as: original_order.user,
-      order_in_past: nil,
-      params: ActionController::Parameters.new({}),
-      user: original_order.created_by,
-    )
-    order_purchaser.purchase_cross_core!
   end
 
   def process_accessories

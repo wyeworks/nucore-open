@@ -215,6 +215,15 @@ RSpec.describe SamlAuthentication::SessionsController, type: :controller do
       doc = Nokogiri::XML(xml)
       expect(doc.css("saml|NameID").first.text).to eq(user.username)
     end
+
+    context "when no user is signed in" do
+      before { sign_out user }
+
+      it "redirects to the sign out success url" do
+        delete :destroy
+        expect(response).to redirect_to(Devise.saml_sign_out_success_url)
+      end
+    end
   end
 
   describe "#idp_sign_out" do

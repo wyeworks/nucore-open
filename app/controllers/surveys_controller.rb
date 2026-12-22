@@ -31,6 +31,8 @@ class SurveysController < ApplicationController
   def complete
     begin
       SurveyResponse.new(params).save!
+    rescue NUCore::PurchaseException => e
+      flash[:error] = I18n.t("orders.purchase.error", message: e.message)
     rescue => e
       Rails.logger.error("Could not save external survey response! #{e.message}\n#{e.backtrace.join("\n")}")
     end

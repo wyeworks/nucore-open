@@ -11,6 +11,7 @@ en:
         reports:
           relay: Instrument Relay Data
           price_list: Price List
+          account_membership: Payment Source Membership Data
           facility_staff_roles: All Staff from All !Facilities!
         filters:
           fiscal_year:

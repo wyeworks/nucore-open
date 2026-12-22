@@ -22,7 +22,7 @@
     (secondary_tab == "documentation")
   - if @product.respond_to?(:reservations)
     = tab t("views.admin.products.tabnav.accessories"), facility_product_product_accessories_path(current_facility, @product), (secondary_tab == "accessories")
-  - if @product.is_a?(Service)
+  - if @product.is_a?(Service) && can?(:product_survey, StoredFile)
     = tab t("views.admin.products.tabnav.surveys"), product_survey_path(current_facility, @product.parameterize, @product.url_name), (secondary_tab == "surveys")
   = tab t("views.admin.products.tabnav.notifications"), facility_product_notifications_path(current_facility, @product), (secondary_tab == "notifications")
   - unless @product.is_a?(Bundle)
