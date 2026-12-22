@@ -28,7 +28,6 @@ RSpec.describe Reports::FacilityStaffRolesReport do
       "Username" => [senior_staff.username, staff.username, director.username],
       "Email Address" => [senior_staff.email, staff.email, director.email],
       "Facility Role" => [UserRole::FACILITY_SENIOR_STAFF, UserRole::FACILITY_STAFF, UserRole::FACILITY_DIRECTOR],
-      "Granular Permissions" => ["", "", ""],
     )
   end
 
@@ -68,7 +67,17 @@ RSpec.describe Reports::FacilityStaffRolesReport do
       create(:facility_user_permission, user: director, facility: facility_b, reporting: true)
     end
 
-    it "includes users with only granular permissions and lists the active permissions" do
+    context "when the feature is disabled", feature_setting: { granular_permissions: false } do
+      it "does not include granular permission users or the permissions column" do
+        expect(report).not_to have_column("Granular Permissions")
+        expect(report).to have_column_values(
+          "Username" => [senior_staff.username, staff.username, director.username],
+          "Facility Role" => [UserRole::FACILITY_SENIOR_STAFF, UserRole::FACILITY_STAFF, UserRole::FACILITY_DIRECTOR],
+        )
+      end
+    end
+
+    it "includes users with only granular permissions and lists the active permissions", feature_setting: { granular_permissions: true } do
       expect(report).to have_column_values(
         "Facility Name" => ["A Facility", "A Facility", "A Facility", "B Facility"],
         "Username" => [granular_user.username, senior_staff.username, staff.username, director.username],
@@ -77,7 +86,7 @@ RSpec.describe Reports::FacilityStaffRolesReport do
       )
     end
 
-    it "excludes permission records without active permissions" do
+    it "excludes permission records without active permissions", feature_setting: { granular_permissions: true } do
       create(:facility_user_permission, user: create(:user), facility: facility_b, read_access: false)
 
       expect(report.to_csv.split("\n").length).to eq(5)
