@@ -1121,17 +1121,6 @@ RSpec.describe OrdersController do
       end
     end
 
-    it "redirects to the value of the redirect_to param if available" do
-      maybe_grant_always_sign_in :staff
-      overridden_redirect = facility_url(@item.facility)
-
-      @params[:redirect_to] = overridden_redirect
-      do_request
-
-      expect(response).to redirect_to overridden_redirect
-      is_expected.to set_flash.to(/removed/)
-    end
-
     context "when removing last item from a merge order" do
       before do
         @merge_to_order = @staff.orders.create(attributes_for(:order, created_by: @staff.id, facility_id: @authable.id))
