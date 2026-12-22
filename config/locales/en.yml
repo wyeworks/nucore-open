@@ -1243,6 +1243,16 @@ en:
         step_2_rate: Step 2 Rate (hr)
         step_3_start: Step 3 Start (hr)
         step_3_rate: Step 3 Rate (hr)
+    facility_staff_roles:
+      subject: "!app_name! All Staff from All !Facilities! Export"
+      headers:
+        facility: "!Facility! Name"
+        abbreviation: "!Facility! Abbreviation"
+        name: Staff Name
+        username: Username
+        email: Email Address
+        role: "!Facility! Role"
+        permissions: Granular Permissions
 
   users:
     new_user:
