@@ -182,7 +182,7 @@ class OrdersController < ApplicationController
       flash[:error] = "An error was encountered while removing the product."
     end
 
-    redirect_to params[:redirect_to].presence || order_path(@order)
+    redirect_to order_path(@order)
 
     # clear out account on the order if its now empty
     return unless !@order.destroyed? && @order.order_details.reload.empty?
