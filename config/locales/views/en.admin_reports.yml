@@ -13,6 +13,7 @@ en:
           price_list: Price List
           account_membership: Payment Source Membership Data
           facility_staff_roles: All Staff from All !Facilities!
+          subsidy_price_group_membership: Subsidy Price Group Membership
         filters:
           fiscal_year:
             label: Fiscal Year
