@@ -129,4 +129,18 @@ RSpec.describe Reports::SubsidyPriceGroupMembershipReport do
       expect(rows_for(external_subsidy)).to be_empty
     end
   end
+
+  describe "reservation window only groups" do
+    let(:window_only_group) { create(:price_group, :reservation_window_only, facility:, is_internal: true) }
+
+    before { create(:user_price_group_member, price_group: window_only_group, user: create(:user)) }
+
+    it "excludes them when the feature is enabled", feature_setting: { "pricing.reservation_window_only_price_groups" => true } do
+      expect(rows_for(window_only_group)).to be_empty
+    end
+
+    it "includes them when the feature is disabled", feature_setting: { "pricing.reservation_window_only_price_groups" => false } do
+      expect(rows_for(window_only_group).size).to eq(1)
+    end
+  end
 end

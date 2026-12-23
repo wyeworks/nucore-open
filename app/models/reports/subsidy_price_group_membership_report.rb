@@ -20,7 +20,7 @@ module Reports
 
     def report_data_query
       members = PriceGroupMember
-                .where(price_group: PriceGroup.subsidies.visible.reorder(nil))
+                .where(price_group: PriceGroup.subsidies.visible.for_pricing.reorder(nil))
                 .joins(:price_group)
                 .includes(price_group: :facility)
                 .order("price_groups.name", "price_groups.id", type: :desc, id: :asc)
