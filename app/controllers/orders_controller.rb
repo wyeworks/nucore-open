@@ -233,11 +233,12 @@ class OrdersController < ApplicationController
     # case, we should just redirect to the show path
     redirect_to(action: :show) && return if request.get?
 
-    # if update button was clicked
-    if params[:commit] == "Update"
+    if params.key?(:update)
       update
-    else
+    elsif params.key?(:purchase)
       purchase
+    else
+      redirect_to(action: :show)
     end
   end
 
