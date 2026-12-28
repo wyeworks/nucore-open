@@ -164,6 +164,31 @@ RSpec.describe PriceGroup do
     end
   end
 
+  describe ".subsidies" do
+    let(:master_internal) { create(:price_group, :global, display_order: 1) }
+    let(:external_base) { create(:price_group, :global_external) }
+    let!(:external_subsidy) { create(:price_group, facility:, is_internal: false, parent_price_group: external_base) }
+    let!(:global_internal) { create(:price_group, :cancer_center) }
+
+    context "with external subsidies disabled", feature_setting: { "pricing.external_price_group_subsidies" => false } do
+      it "returns only the internal subsidies" do
+        expect(described_class.subsidies).to include(price_group, global_internal)
+        expect(described_class.subsidies).not_to include(master_internal, external_base, external_subsidy)
+      end
+    end
+
+    context "with external subsidies enabled", feature_setting: { "pricing.external_price_group_subsidies" => true } do
+      it "also returns the external subsidies" do
+        expect(described_class.subsidies).to include(price_group, global_internal, external_subsidy)
+        expect(described_class.subsidies).not_to include(master_internal, external_base)
+      end
+    end
+
+    it "matches subsidy_only?" do
+      expect(described_class.subsidies.to_a).to match_array(described_class.all.select(&:subsidy_only?))
+    end
+  end
+
   describe ".available_parent_groups", feature_setting: { "pricing.external_price_group_subsidies" => true } do
     let!(:external_rate_one) { create(:price_group, :global_external, name: "External Rate 1") }
     let!(:external_rate_two) { create(:price_group, :global_external, name: "External Rate 2") }

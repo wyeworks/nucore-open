@@ -50,6 +50,15 @@ RSpec.describe "Admin reports" do
           .to have_enqueued_job(CsvReportEmailJob).with("Reports::FacilityStaffRolesReport", admin.email)
       end
 
+      it "queues the subsidy price group membership report email" do
+        allow(Settings).to receive(:admin_reports).and_return(["Reports::SubsidyPriceGroupMembershipReport"])
+        get admin_reports_path
+
+        expect(response.body).to include("Subsidy Price Group Membership")
+        expect { get admin_report_path("subsidy_price_group_membership") }
+          .to have_enqueued_job(CsvReportEmailJob).with("Reports::SubsidyPriceGroupMembershipReport", admin.email)
+      end
+
       it "responds not found for an unknown report" do
         get admin_report_path("unknown")
 

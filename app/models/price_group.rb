@@ -54,6 +54,13 @@ class PriceGroup < ApplicationRecord
     base
   end
 
+  def self.subsidies
+    internal_subsidies = where(is_internal: true).where.not(display_order: 1)
+    return internal_subsidies unless SettingsHelper.feature_on?("pricing.external_price_group_subsidies")
+
+    internal_subsidies.or(where(is_internal: false).where.not(parent_price_group_id: nil))
+  end
+
   def self.master_internal
     globals.find_by(is_internal: true, display_order: 1)
   end
