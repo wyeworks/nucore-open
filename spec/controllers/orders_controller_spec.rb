@@ -904,8 +904,23 @@ RSpec.describe OrdersController do
       expect(order.reload).not_to be_purchased
     end
 
-    it "does not decide the action from the commit param", :aggregate_failures do
+    it "updates without purchasing when a stale page submits the old update button", :aggregate_failures do
       submit_cart(commit: "Update")
+
+      expect(response).to render_template(:show)
+      expect(order_detail.reload.note).to eq("A note")
+      expect(order.reload).not_to be_purchased
+    end
+
+    it "purchases when a stale page submits the old purchase button", :aggregate_failures do
+      submit_cart(commit: "Purchase")
+
+      expect(response).to redirect_to(receipt_order_path(order))
+      expect(order.reload).to be_purchased
+    end
+
+    it "shows the cart without changes when no button is submitted", :aggregate_failures do
+      submit_cart
 
       expect(response).to redirect_to(order_path(order))
       expect(order_detail.reload.note).to be_blank
