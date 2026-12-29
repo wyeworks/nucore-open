@@ -48,10 +48,12 @@
       - if @order.has_valid_payment?
         %li
           = f.submit t("shared.update"),
+            name: "update",
             class: "btn btn-default"
         - if order.validated?
           %li
             = f.submit t("shared.purchase"),
+              name: "purchase",
               class: %w(btn btn-primary),
               data: { disable_with: t("shared.purchase") }
       - else

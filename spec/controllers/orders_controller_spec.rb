@@ -480,6 +480,7 @@ RSpec.describe OrdersController do
     before :each do
       @method = :put
       @action = :update_or_purchase
+      @params[:purchase] = "Purchase"
     end
 
     it_should_require_login
@@ -876,6 +877,54 @@ RSpec.describe OrdersController do
           end
         end
       end
+    end
+  end
+
+  describe "PUT #update_or_purchase" do
+    let(:order_detail) { place_product_order(@staff, facility, item, account, false) }
+
+    before do
+      order_detail.order.validate_order!
+      sign_in @staff
+    end
+
+    def submit_cart(**button_params)
+      put :update_or_purchase, params: {
+        :id => order.id,
+        "note#{order_detail.id}" => "A note",
+        **button_params,
+      }
+    end
+
+    it "updates without purchasing when the update button is clicked", :aggregate_failures do
+      submit_cart(update: "Any label")
+
+      expect(response).to render_template(:show)
+      expect(order_detail.reload.note).to eq("A note")
+      expect(order.reload).not_to be_purchased
+    end
+
+    it "updates without purchasing when a stale page submits the old update button", :aggregate_failures do
+      submit_cart(commit: "Update")
+
+      expect(response).to render_template(:show)
+      expect(order_detail.reload.note).to eq("A note")
+      expect(order.reload).not_to be_purchased
+    end
+
+    it "purchases when a stale page submits the old purchase button", :aggregate_failures do
+      submit_cart(commit: "Purchase")
+
+      expect(response).to redirect_to(receipt_order_path(order))
+      expect(order.reload).to be_purchased
+    end
+
+    it "shows the cart without changes when no button is submitted", :aggregate_failures do
+      submit_cart
+
+      expect(response).to redirect_to(order_path(order))
+      expect(order_detail.reload.note).to be_blank
+      expect(order.reload).not_to be_purchased
     end
   end
 
