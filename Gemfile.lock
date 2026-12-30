@@ -396,7 +396,7 @@ GEM
       net-imap
       net-pop
       net-smtp
-    mailgun-ruby (1.4.4)
+    mailgun-ruby (1.4.7)
       faraday (~> 2.1)
       faraday-multipart (< 2)
       mini_mime
@@ -783,7 +783,7 @@ DEPENDENCIES
   kt-paperclip
   ldap_authentication!
   letter_opener
-  mailgun-ruby (~> 1.4.4)
+  mailgun-ruby (~> 1.4.7)
   mutex_m
   mysql2
   nested_form_fields
