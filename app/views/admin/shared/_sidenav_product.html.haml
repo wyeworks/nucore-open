@@ -1,6 +1,8 @@
+- counted_products = SettingsHelper.feature_on?("products.sidebar_active_products_count") ? current_facility.products.not_archived : current_facility.products
+
 %ul.sidebar-nav
   - Product.types.each do |product_type|
-    = tab "#{product_type.model_name.human(count: 2)} (#{current_facility.products.of_type(product_type.name).count})",
+    = tab "#{product_type.model_name.human(count: 2)} (#{counted_products.of_type(product_type.name).count})",
       [current_facility, product_type],
       sidenav_tab == product_type.model_name.plural
 

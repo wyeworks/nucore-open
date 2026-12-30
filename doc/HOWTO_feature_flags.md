@@ -128,6 +128,7 @@ Grouped under `feature.products`.
 - `disable_relay_synaccess_rev_a`: Disable creation of relays of type Synaccess Rev A.
 - `sanger_enabled_service`: Enable sanger options on Services on Facilities which are sanger enabled.
 - `show_daily_rate_option`: Enable "Daily Rate" option in Instrument creation form "Pricing Mode" field.
+- `sidebar_active_products_count`: Count only active (not archived) products next to each product type in the Products tab sidebar. When off, archived products are counted too.
 - `well_plate_alternative_csv_format`: Enable alternative format on exported plate data in sanger sequencing engine.
 
 ## Other
