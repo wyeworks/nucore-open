@@ -452,7 +452,7 @@ GEM
       bigdecimal (>= 3.0)
     orm_adapter (0.5.0)
     ostruct (0.6.3)
-    paper_trail (17.0.1)
+    paper_trail (17.1.0)
       activerecord (>= 7.1)
       request_store (~> 1.4)
     parallel (2.3.1)
