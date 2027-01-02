@@ -567,7 +567,7 @@ GEM
       actionpack (>= 7.0)
       railties (>= 7.0)
     rexml (3.5.3)
-    rollbar (3.8.0)
+    rollbar (3.9.0)
     rspec-collection_matchers (1.2.1)
       rspec-expectations (>= 2.99.0.beta1)
     rspec-core (3.13.7)
